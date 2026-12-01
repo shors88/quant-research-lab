@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantlab-research"
+version = "0.1.0"
+description = "Reproducible quantitative research with explicit trading assumptions"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "pandas>=2.2", "matplotlib>=3.9", "yfinance>=0.2.54"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+quantlab = "quantlab.experiment:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

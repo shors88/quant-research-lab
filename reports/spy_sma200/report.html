@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>QuantLab · SPY research</title>
+<style>body{max-width:1050px;margin:48px auto;padding:0 24px;font:17px/1.65 system-ui;color:#192a3c;background:#fafbfc}h1,h2{line-height:1.2}img{width:100%}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px;border-bottom:1px solid #ccd5df}th:first-child{text-align:left}code{overflow-wrap:anywhere}.eyebrow{color:#356b80}</style>
+<p class="eyebrow">QUANTLAB / EXPERIMENT 001 / DESCRIPTIVE BASELINE</p>
+<h1>Does a 200-session trend filter improve SPY’s return and drawdown profile?</h1>
+<p>Actual window: 2005-01-03 to 2024-12-31 (5,033 sessions).
+Configured moving average: 200 sessions. Starting capital: $100,000.
+One-way cost: 5 basis points of traded notional, applied to both portfolios.</p>
+<h2>Method</h2><p>At session t’s close, hold SPY if its adjusted close is strictly above its trailing
+200-session simple moving average, including that close; otherwise hold cash. Execute the
+resulting target at session t+1’s adjusted open. Warm-up observations precede the evaluation window.
+Buy and hold purchases at the first evaluation open. A signal at the final close cannot trade inside this sample.</p>
+<p>The simulator carries existing units across overnight gaps before trading. Purchases reserve cash for
+fees; sales deduct fees from proceeds. Fractional adjusted units are allowed, with no leverage, shorts,
+taxes, cash interest, or final forced liquidation. Costs combine commission and slippage into a fixed
+proportional charge. Open fills assume sufficient liquidity; they do not model an auction order book.</p>
+<h2>Results</h2><table><tr><th>Metric</th><th>SMA</th><th>Buy and hold</th></tr><tr><th>total return</th><td>291.07%</td><td>602.14%</td></tr><tr><th>cagr</th><td>7.07%</td><td>10.25%</td></tr><tr><th>annualized volatility</th><td>11.63%</td><td>19.03%</td></tr><tr><th>sharpe zero rf</th><td>0.65</td><td>0.61</td></tr><tr><th>max drawdown</th><td>-24.45%</td><td>-55.19%</td></tr><tr><th>exposure</th><td>79.75%</td><td>100.00%</td></tr><tr><th>trades</th><td>129.00</td><td>1.00</td></tr><tr><th>total cost</th><td>10,276.52</td><td>49.98</td></tr><tr><th>turnover</th><td>128.97</td><td>1.00</td></tr><tr><th>ending equity</th><td>391,066.20</td><td>702,137.93</td></tr></table>
+<img src="research.png" alt="Equity curves, drawdowns, and SPY adjusted price with moving average">
+<p>The SMA portfolio’s annualized compound return differs from buy and hold by -3.18
+percentage points. Compare this with maximum drawdown and cash exposure: a smoother path can come with
+lower market participation. This single historical comparison does not establish predictive skill.</p>
+<h2>Metric conventions</h2><p>CAGR uses 252 sessions per year. Volatility is sample daily standard deviation
+annualized by √252; Sharpe uses arithmetic mean daily return, zero risk-free rate, and √252 scaling.
+The first return includes the first open-to-close move and entry cost relative to initial cash.
+Drawdown includes initial cash in the high-water mark. Exposure is the fraction of sessions held after
+opening trades; trades counts each entry or exit; turnover sums traded notional / pretrade opening equity.</p>
+<h2>Data and reproducibility</h2><p>Yahoo Finance via yfinance, daily auto-adjusted Open and Close.
+Adjustment incorporates splits and dividends as a total-return approximation; these are adjusted units,
+not literal executable share prices or a separately modeled dividend cash ledger. Historical adjustments
+may be revised, so this is not point-in-time data. Missing or invalid prices are rejected, not forward-filled;
+exchange-calendar completeness is not independently certified.</p>
+<p>Downloaded: 2026-12-01T20:00:17.132687+00:00. Snapshot SHA-256:
+<code>764fb3d4ca941257b11d56136dbceb8b9eded60b766b4a5cb5a0973275520e35</code>. The adjacent results.json records parameters and provenance;
+CSV ledgers expose daily positions, trades, costs, and equity. Retain the ignored local cache for exact replay.
+A fresh vendor download may differ. Raw vendor data is excluded from the public repository.</p>
+<h2>Limitations and next milestones</h2><p>The 200-session rule is a familiar preselected baseline, not an
+optimized parameter. This entire period is descriptive research, not a held-out test; no significance or
+out-of-sample claim is made. One asset, one period, retrospective data, zero cash yield, fixed costs, and
+simplified fills limit conclusions. Future milestones: experiment tracking; prespecified train/validation/test
+and walk-forward evaluation with cost and parameter sensitivity; a dashboard; and an LLM research assistant
+whose suggestions must pass deterministic tests and review. No LLM makes trading decisions in this milestone.</p>
+<p>Source: <a href="https://github.com/ranaroussi/yfinance">yfinance documentation and source</a>.
+Educational research, not an investment recommendation.</p></html>
