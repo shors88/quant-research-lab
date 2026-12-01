@@ -1,0 +1,52 @@
+{
+  "config": {
+    "start": "2005-01-01",
+    "end": "2025-01-01",
+    "window": 200,
+    "cost_bps": 5.0,
+    "initial_cash": 100000.0
+  },
+  "data": {
+    "ticker": "SPY",
+    "start": "2003-05-12",
+    "end": "2025-01-01",
+    "auto_adjust": true,
+    "interval": "1d",
+    "schema": 1,
+    "downloaded_at": "2026-12-01T20:00:17.132687+00:00",
+    "yfinance_version": "1.8.0",
+    "sha256": "764fb3d4ca941257b11d56136dbceb8b9eded60b766b4a5cb5a0973275520e35",
+    "rows": 5448,
+    "first_session": "2003-05-12",
+    "last_session": "2024-12-31"
+  },
+  "metrics": {
+    "SMA": {
+      "total_return": 2.910662043311902,
+      "cagr": 0.0706652321454806,
+      "annualized_volatility": 0.11628079929011235,
+      "sharpe_zero_rf": 0.6456213967072298,
+      "max_drawdown": -0.2444599968972082,
+      "exposure": 0.7975362606795152,
+      "trades": 129,
+      "total_cost": 10276.518322028396,
+      "turnover": 128.96751624187905,
+      "ending_equity": 391066.2043311902
+    },
+    "Buy and hold": {
+      "total_return": 6.021379324187498,
+      "cagr": 0.10250351533415869,
+      "annualized_volatility": 0.19034582220588236,
+      "sharpe_zero_rf": 0.608052015145722,
+      "max_drawdown": -0.5518945452438027,
+      "exposure": 1.0,
+      "trades": 1,
+      "total_cost": 49.97501249375313,
+      "turnover": 0.9995002498750626,
+      "ending_equity": 702137.9324187498
+    }
+  },
+  "evaluation_start": "2005-01-03",
+  "evaluation_end": "2024-12-31",
+  "sessions": 5033
+}
