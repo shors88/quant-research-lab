@@ -1,6 +1,6 @@
 # QuantLab
 
-An AI-assisted quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. AI assists development; deterministic Python runs the research. An LLM agent is a future milestone.
+An AI-assisted quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. AI assists development; deterministic Python runs the research. An LLM agent is a future milestone.
 
 ## Run the experiment
 
@@ -42,6 +42,24 @@ Adjusted prices approximate reinvested dividends and account for splits; adjuste
 
 Cash earns zero; no taxes, financing, market impact, auction uncertainty, or variable spreads are modeled. The fixed fee parameter combines commission and slippage. Missing/nonfinite/nonpositive prices, duplicate dates, and unsorted sessions are rejected rather than filled. Exchange-calendar completeness is not independently checked.
 
+## Experiment 002: walk-forward ML signal
+
+```sh
+quantlab-ml                       # gradient boosting, monthly refits, 2005-2024 evaluation
+quantlab-ml --model logistic --output reports/spy_ml_logistic
+```
+
+The first run downloads SPY from 1993 (cached afterwards) and takes about a minute. Open `reports/spy_ml/report.html`.
+
+1. **Features** (all trailing, from adjusted closes up to and including session t): 1-week, 1-, 3- and 6-month momentum; 12-month momentum skipping the latest month; 1- and 3-month realized volatility and their ratio; distance from the 50- and 200-session averages; drawdown from the 1-year high.
+2. **Label:** is the open-to-open return from t+1 to t+1+21 positive? A decision at t's close first trades at t+1's open.
+3. **Walk-forward training:** every 21 sessions, refit on an expanding window holding only rows whose label was fully realized by that close (`s + 1 + horizon <= t`). The newest 22 rows are purged, so no training label overlaps the future. At least three years of training rows are required before the first prediction.
+4. **Trading:** if P(up) ≥ 0.5 at a refit, hold SPY from the next open until the next refit, otherwise cash. The same simulator, costs and metrics as Experiment 001 are used, on identical dates, against the SMA rule and buy and hold.
+5. **Skill and explanation:** out-of-sample AUC, accuracy and Brier score versus trivial base-rate forecasts, and permutation importance (AUC lost when one feature is shuffled, each row scored by the model that actually made its prediction).
+6. **Lookahead diagnostic:** a deliberately invalid model trained on the whole evaluation period and traded on its own labels. The gap between it and the walk-forward result shows how much lookahead and overfitting can flatter a backtest. It is never a strategy.
+
+Tests (`tests/test_ml.py`) perturb every price after a cutoff and require identical features, predictions and positions up to that cutoff; check purge counts at every refit; check that positions change only the session after a refit; confirm the model finds momentum planted in synthetic trending data; and confirm the leaky diagnostic overstates skill on a pure random walk.
+
 ## Metrics and artifacts
 
 - Total return and CAGR (252 trading sessions/year).
@@ -58,6 +76,8 @@ Cash earns zero; no taxes, financing, market impact, auction uncertainty, or var
 src/quantlab/data.py        Download, validation, and snapshot cache
 src/quantlab/backtest.py    Lagged signals, trading ledger, and metrics
 src/quantlab/experiment.py  CLI, comparison, charts, and HTML report
+src/quantlab/ml.py          Features, labels, purged walk-forward model, importance
+src/quantlab/ml_experiment.py  quantlab-ml CLI, three-way comparison, and report
 tests/                     Offline deterministic tests
 reports/spy_sma200/         Initial historical experiment results
 ```
@@ -69,6 +89,7 @@ Tests use deliberately small, hand-checkable price paths. They cover signal warm
 This initial experiment is descriptive historical research, **not an out-of-sample performance claim**. It does not establish an investable edge.
 
 - **Milestone 1:** reproducible SPY baseline, caching, next-open accounting, configurable costs, metrics, report, and tests.
+- **ML signal (Experiment 002):** walk-forward gradient boosting and logistic models with purged training windows, permutation importance, and a lookahead diagnostic.
 - **Milestone 2:** experiment tracking with versioned configurations, code revisions, and immutable artifacts.
 - **Milestone 3:** prespecified held-out periods, walk-forward evaluation, parameter/cost sensitivity, and multiple-testing controls.
 - **Milestone 4:** dashboard for comparing experiments and inspecting trades.
