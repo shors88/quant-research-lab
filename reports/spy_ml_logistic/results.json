@@ -1,0 +1,125 @@
+{
+  "config": {
+    "start": "2005-01-01",
+    "end": "2025-01-01",
+    "history_start": "1993-01-01",
+    "model": "logistic",
+    "horizon": 21,
+    "step": 21,
+    "min_train": 756,
+    "threshold": 0.5,
+    "sma_window": 200,
+    "cost_bps": 5.0,
+    "initial_cash": 100000.0,
+    "seed": 0,
+    "importance_repeats": 5
+  },
+  "data": {
+    "ticker": "SPY",
+    "start": "1993-01-01",
+    "end": "2025-01-01",
+    "auto_adjust": true,
+    "interval": "1d",
+    "schema": 1,
+    "downloaded_at": "2026-12-04T01:34:00.755068+00:00",
+    "yfinance_version": "1.8.0",
+    "sha256": "912126044d617aba4cac8a0d482ba66f0b0c092a80ecaef1d024614ee98c7026",
+    "rows": 8038,
+    "first_session": "1993-01-29",
+    "last_session": "2024-12-31"
+  },
+  "metrics": {
+    "ML": {
+      "total_return": 4.295403503973891,
+      "cagr": 0.08703942035281553,
+      "annualized_volatility": 0.17799105644259322,
+      "sharpe_zero_rf": 0.5581071679897354,
+      "max_drawdown": -0.5076008763129691,
+      "exposure": 0.9541029207232267,
+      "trades": 7,
+      "total_cost": 497.1683494869849,
+      "turnover": 6.998000999500249,
+      "ending_equity": 529540.3503973891
+    },
+    "SMA": {
+      "total_return": 2.9106717980513936,
+      "cagr": 0.07066536586419292,
+      "annualized_volatility": 0.11628082911568989,
+      "sharpe_zero_rf": 0.6456223343691487,
+      "max_drawdown": -0.24445887821395174,
+      "exposure": 0.7975362606795152,
+      "trades": 129,
+      "total_cost": 10276.545062643756,
+      "turnover": 128.96751624187905,
+      "ending_equity": 391067.17980513937
+    },
+    "Buy and hold": {
+      "total_return": 6.021381308868092,
+      "cagr": 0.10250353093764786,
+      "annualized_volatility": 0.19034604587242152,
+      "sharpe_zero_rf": 0.6080515949063366,
+      "max_drawdown": -0.5518944001084851,
+      "exposure": 1.0,
+      "trades": 1,
+      "total_cost": 49.97501249375312,
+      "turnover": 0.9995002498750625,
+      "ending_equity": 702138.1308868092
+    }
+  },
+  "classification_out_of_sample": {
+    "sessions": 5011,
+    "base_rate_up": 0.6745160646577529,
+    "accuracy": 0.6579525044901218,
+    "accuracy_always_up": 0.6745160646577529,
+    "auc": 0.46183939863372026,
+    "brier": 0.2284349851697633,
+    "brier_base_rate": 0.219544143176371,
+    "mean_probability": 0.6311748363188014
+  },
+  "feature_importance_auc_drop": {
+    "ret_1w": 0.0008433494534518804,
+    "mom_1m": -0.004830775035463008,
+    "dist_sma50": -0.009531597488018706,
+    "drawdown_1y": -0.01005652320607744,
+    "dist_sma200": -0.011559938905597467,
+    "vol_ratio": -0.012635984022580182,
+    "vol_3m": -0.01795036261196703,
+    "mom_12_1": -0.018350233457529518,
+    "vol_1m": -0.01983311505265938,
+    "mom_3m": -0.030206175468638262,
+    "mom_6m": -0.038548427472164595
+  },
+  "lookahead_diagnostic": {
+    "in_sample_classification": {
+      "sessions": 5011,
+      "base_rate_up": 0.6745160646577529,
+      "accuracy": 0.6739173817601277,
+      "accuracy_always_up": 0.6745160646577529,
+      "auc": 0.553572244856497,
+      "brier": 0.21723474440393745,
+      "brier_base_rate": 0.219544143176371,
+      "mean_probability": 0.6745491017091481
+    },
+    "metrics": {
+      "total_return": 6.085497059660923,
+      "cagr": 0.10300543328981737,
+      "annualized_volatility": 0.19033566699793353,
+      "sharpe_zero_rf": 0.6104666641519095,
+      "max_drawdown": -0.5518944001084851,
+      "exposure": 0.9998013113451222,
+      "trades": 1,
+      "total_cost": 49.97501249375312,
+      "turnover": 0.9995002498750625,
+      "ending_equity": 708549.7059660923
+    },
+    "warning": "Trained on the evaluation labels; not a strategy."
+  },
+  "refits_in_evaluation": 239,
+  "first_refit": [
+    "2005-01-31",
+    2751
+  ],
+  "evaluation_start": "2005-01-03",
+  "evaluation_end": "2024-12-31",
+  "sessions": 5033
+}

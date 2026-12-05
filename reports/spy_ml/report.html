@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>QuantLab · SPY ML signal</title>
+<style>body{max-width:1050px;margin:48px auto;padding:0 24px;font:17px/1.65 system-ui;color:#192a3c;background:#fafbfc}h1,h2{line-height:1.2}img{width:100%}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px;border-bottom:1px solid #ccd5df}th:first-child{text-align:left}code{overflow-wrap:anywhere}.eyebrow{color:#356b80}.warn{color:#8a3b12}</style>
+<p class="eyebrow">QUANTLAB / EXPERIMENT 002 / WALK-FORWARD ML SIGNAL</p>
+<h1>Can a machine-learning model timing SPY beat a 200-session trend rule?</h1>
+<p>Evaluation: 2005-01-03 to 2024-12-31 (5,033 sessions),
+239 monthly refits. Model: gbm. Horizon: 21 sessions.
+One-way cost: 5 bps for every portfolio. Starting capital: $100,000.</p>
+<h2>Method</h2><p>Eleven trailing features from adjusted closes (momentum at 1 week to 12 months, realized
+volatility and its ratio, distance from 50- and 200-session averages, and drawdown from the 1-year high)
+feed a classifier that estimates the probability that SPY's next 21-session open-to-open return is positive.
+Every 21 sessions the model is refit on an expanding window that contains only rows whose
+label was fully known at that close; the most recent 22 rows are purged. If the predicted probability is
+at least 0.5, the portfolio holds SPY from the next open until the following refit; otherwise it holds cash.
+Trading, fees and metrics use the same simulator as Experiment 001.</p>
+<h2>Results</h2><table><tr><th>Metric</th><th>ML</th><th>SMA</th><th>Buy and hold</th><th class="warn">Leaky ML (invalid)</th></tr><tr><th>total return</th><td>331.16%</td><td>291.07%</td><td>602.14%</td><td>1658.81%</td></tr><tr><th>cagr</th><td>7.59%</td><td>7.07%</td><td>10.25%</td><td>15.44%</td></tr><tr><th>annualized volatility</th><td>17.53%</td><td>11.63%</td><td>19.03%</td><td>16.12%</td></tr><tr><th>sharpe zero rf</th><td>0.51</td><td>0.65</td><td>0.61</td><td>0.97</td></tr><tr><th>max drawdown</th><td>-46.63%</td><td>-24.45%</td><td>-55.19%</td><td>-33.03%</td></tr><tr><th>exposure</th><td>84.56%</td><td>79.75%</td><td>100.00%</td><td>91.79%</td></tr><tr><th>trades</th><td>51.00</td><td>129.00</td><td>1.00</td><td>38.00</td></tr><tr><th>total cost</th><td>4,828.00</td><td>10,276.55</td><td>49.98</td><td>12,421.40</td></tr><tr><th>turnover</th><td>50.99</td><td>128.97</td><td>1.00</td><td>37.99</td></tr><tr><th>ending equity</th><td>431,164.85</td><td>391,067.18</td><td>702,138.13</td><td>1,758,806.10</td></tr></table>
+<img src="research.png" alt="Equity, drawdown and predicted probability">
+<h2>Did the model learn anything?</h2>
+<p>Out-of-sample AUC: <b>0.455</b> (0.5 is a coin flip). Accuracy: 61.7% versus
+67.5% for always predicting the majority outcome. Brier score: 0.2472 versus
+0.2195 for always forecasting the base rate (lower is better). Daily labels overlap
+by up to 21 sessions, so the effective sample is closer to 238 independent months.</p>
+<table><tr><th>Feature (permutation importance)</th><th>AUC drop</th></tr><tr><th>1-month realized volatility, annualized</th><td>+0.0072</td></tr><tr><th>3-month realized volatility, annualized</th><td>+0.0012</td></tr><tr><th>1-week return (5 sessions)</th><td>+0.0000</td></tr><tr><th>Distance of close above its 50-session average</th><td>-0.0029</td></tr><tr><th>Distance of close above its 200-session average</th><td>-0.0038</td></tr><tr><th>1-month return (21 sessions)</th><td>-0.0051</td></tr><tr><th>1-month / 3-month volatility</th><td>-0.0057</td></tr><tr><th>6-month return (126 sessions)</th><td>-0.0101</td></tr><tr><th>Distance below the trailing 1-year high</th><td>-0.0114</td></tr><tr><th>3-month return (63 sessions)</th><td>-0.0127</td></tr><tr><th>12-month return skipping the latest month</th><td>-0.0127</td></tr></table>
+<img src="importance.png" alt="Permutation feature importance">
+<h2 class="warn">Lookahead diagnostic</h2><p>The last column trains one model on the whole evaluation
+period, then trades on its own training labels. Its in-sample AUC is 0.797. The gap between that column
+and the walk-forward column is what lookahead bias and overfitting would have added. It is shown only as a warning.</p>
+<h2>Limitations</h2><p>One asset, one vendor history (not point-in-time), zero cash yield and fixed costs.
+The feature set and model settings were chosen before running this experiment, but they are still choices; results
+from trying many variants would need multiple-testing controls. Educational research, not investment advice.</p>
+<p>Data: Yahoo Finance via yfinance, snapshot SHA-256 <code>912126044d617aba4cac8a0d482ba66f0b0c092a80ecaef1d024614ee98c7026</code>.</p></html>
