@@ -133,7 +133,8 @@ def test_ml_report_is_complete_and_replayable(tmp_path, monkeypatch):
     assert set(result["feature_importance_auc_drop"]) == set(FEATURES)
     assert (report / "research.png").stat().st_size > 1000
     assert (report / "importance.png").stat().st_size > 1000
-    assert "WALK-FORWARD ML SIGNAL" in (report / "report.html").read_text()
+    page = (report / "report.html").read_text()
+    assert "Walk-forward ML signal" in page and '<script id="data" type="application/json">' in page
     assert json.loads((report / "results.json").read_text()) == result
     assert run(config, tmp_path / "cache", tmp_path / "report") == result
 
@@ -146,3 +147,23 @@ def test_ml_run_requires_enough_history(tmp_path, monkeypatch):
                       horizon=5, step=10, min_train=100)
     with pytest.raises(ValueError, match="history"):
         run(config, tmp_path / "cache", tmp_path / "report")
+
+
+def test_render_only_rebuilds_report_from_saved_artifacts(tmp_path, monkeypatch):
+    from quantlab.report_ml import render
+    frame = random_walk(900, start="2005-01-03")
+    monkeypatch.setattr(yf, "download", lambda *a, **kw: frame.loc[
+        (frame.index >= kw["start"]) & (frame.index < kw["end"])])
+    config = MLConfig(start="2007-06-01", end="2008-06-01", history_start="2005-01-01",
+                      horizon=5, step=10, min_train=100, sma_window=50, importance_repeats=1)
+    run(config, tmp_path / "cache", tmp_path / "report")
+    page = tmp_path / "report/report.html"
+    first = page.read_text()
+    page.unlink()
+    monkeypatch.setattr(yf, "download", lambda *a, **kw: pytest.fail("render must not download"))
+    render(tmp_path / "report")
+    assert page.read_text() == first
+    payload = first.split('<script id="data" type="application/json">')[1].split("</script>")[0]
+    data = json.loads(payload)
+    assert [s["key"] for s in data["series"]] == ["ML", "SMA", "Buy and hold"]
+    assert len(data["dates"]) == len(data["series"][0]["equity"]) == len(data["invested"])
