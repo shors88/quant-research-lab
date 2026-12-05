@@ -49,7 +49,7 @@ quantlab-ml                       # gradient boosting, monthly refits, 2005-2024
 quantlab-ml --model logistic --output reports/spy_ml_logistic
 ```
 
-The first run downloads SPY from 1993 (cached afterwards) and takes about a minute. Open `reports/spy_ml/report.html`.
+The first run downloads SPY from 1993 (cached afterwards) and takes about a minute. Open `reports/spy_ml/report.html`. The report is a single self-contained page with interactive charts (hover for values), light and dark themes, and table views. To restyle it without rerunning the model or downloading data, run `quantlab-ml --render-only --output reports/spy_ml`.
 
 1. **Features** (all trailing, from adjusted closes up to and including session t): 1-week, 1-, 3- and 6-month momentum; 12-month momentum skipping the latest month; 1- and 3-month realized volatility and their ratio; distance from the 50- and 200-session averages; drawdown from the 1-year high.
 2. **Label:** is the open-to-open return from t+1 to t+1+21 positive? A decision at t's close first trades at t+1's open.
@@ -77,7 +77,8 @@ src/quantlab/data.py        Download, validation, and snapshot cache
 src/quantlab/backtest.py    Lagged signals, trading ledger, and metrics
 src/quantlab/experiment.py  CLI, comparison, charts, and HTML report
 src/quantlab/ml.py          Features, labels, purged walk-forward model, importance
-src/quantlab/ml_experiment.py  quantlab-ml CLI, three-way comparison, and report
+src/quantlab/ml_experiment.py  quantlab-ml CLI and three-way comparison
+src/quantlab/report_ml.py   Interactive HTML report and PNG charts from saved artifacts
 tests/                     Offline deterministic tests
 reports/spy_sma200/         Initial historical experiment results
 ```
