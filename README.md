@@ -1,6 +1,6 @@
 # QuantLab
 
-An AI-assisted quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. AI assists development; deterministic Python runs the research. An LLM agent is a future milestone.
+An AI-assisted quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. The third prices options in closed form and by Monte Carlo. AI assists development; deterministic Python runs the research. An LLM agent is a future milestone.
 
 ## Run the experiment
 
@@ -60,6 +60,25 @@ The first run downloads SPY from 1993 (cached afterwards) and takes about a minu
 
 Tests (`tests/test_ml.py`) perturb every price after a cutoff and require identical features, predictions and positions up to that cutoff; check purge counts at every refit; check that positions change only the session after a refit; confirm the model finds momentum planted in synthetic trending data; and confirm the leaky diagnostic overstates skill on a pure random walk.
 
+## Experiment 003: option pricing
+
+```sh
+quantlab-options price                                   # S=K=100, T=1, r=5%, sigma=20% call
+quantlab-options price --spot 4500 --strike 4600 --maturity 0.25 --rate 0.045 --sigma 0.18 --dividend 0.015 --kind put
+quantlab-options iv --spot 100 --strike 105 --maturity 0.5 --rate 0.04 --price 4.10
+quantlab-options report                                  # writes reports/options/report.html (~10 s)
+```
+
+No market data is needed: every input is a parameter. `src/quantlab/options.py` contains:
+
+1. **Black-Scholes-Merton** prices for European calls and puts with a continuous dividend yield, and analytic delta, gamma, vega, theta and rho.
+2. **Implied volatility** by Newton-Raphson on the analytic vega, safeguarded by bisection so it always converges, with an explicit no-arbitrage bound check (a price outside the bounds has no implied volatility and is rejected rather than "solved").
+3. **Monte Carlo** under exact log-space GBM, with 95% confidence intervals and two variance-reduction techniques: antithetic variates (standard errors are computed on pair averages, since the mirrored draws are not independent) and a regression control variate on the discounted terminal stock price.
+4. **Arithmetic Asian option**, which has no closed form, priced by Monte Carlo with the geometric Asian (closed form, Kemna and Vorst) as a control variate. This cuts variance by roughly 1,000x.
+5. **Down-and-out barrier call**: the continuous-monitoring closed form (reflection principle), Monte Carlo with discrete monitoring, and the Broadie-Glasserman-Kou continuity correction that converts between the two.
+
+The report shows Monte Carlo converging to Black-Scholes at the expected 1/√n rate for each method, a coverage check (out of 1,000 independent runs, how many 95% intervals contain the true price), the Asian results, and how discrete monitoring biases barrier prices. Tests (`tests/test_options.py`) check textbook reference values, put-call parity, no-arbitrage bounds, every Greek against finite differences, implied-volatility round trips across strikes, maturities and volatilities from 5% to 200%, Monte Carlo agreement with closed forms within their standard errors, variance reduction, 1/√n scaling, interval coverage, and the barrier bias and correction.
+
 ## Metrics and artifacts
 
 - Total return and CAGR (252 trading sessions/year).
@@ -78,6 +97,8 @@ src/quantlab/backtest.py    Lagged signals, trading ledger, and metrics
 src/quantlab/experiment.py  CLI, comparison, charts, and HTML report
 src/quantlab/ml.py          Features, labels, purged walk-forward model, importance
 src/quantlab/ml_experiment.py  quantlab-ml CLI, three-way comparison, and report
+src/quantlab/options.py     Black-Scholes, Greeks, implied volatility, Monte Carlo, Asian and barrier options
+src/quantlab/options_experiment.py  quantlab-options CLI, convergence study, and report
 tests/                     Offline deterministic tests
 reports/spy_sma200/         Initial historical experiment results
 ```
@@ -90,6 +111,7 @@ This initial experiment is descriptive historical research, **not an out-of-samp
 
 - **Milestone 1:** reproducible SPY baseline, caching, next-open accounting, configurable costs, metrics, report, and tests.
 - **ML signal (Experiment 002):** walk-forward gradient boosting and logistic models with purged training windows, permutation importance, and a lookahead diagnostic.
+- **Option pricing (Experiment 003):** Black-Scholes with Greeks and implied volatility, Monte Carlo with variance reduction, and exotic options without closed forms.
 - **Milestone 2:** experiment tracking with versioned configurations, code revisions, and immutable artifacts.
 - **Milestone 3:** prespecified held-out periods, walk-forward evaluation, parameter/cost sensitivity, and multiple-testing controls.
 - **Milestone 4:** dashboard for comparing experiments and inspecting trades.
