@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>QuantLab · Option pricing</title>
+<style>body{max-width:1050px;margin:48px auto;padding:0 24px;font:17px/1.65 system-ui;color:#192a3c;background:#fafbfc}h1,h2{line-height:1.2}img{width:100%}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px;border-bottom:1px solid #ccd5df}th:first-child{text-align:left}.eyebrow{color:#356b80}</style>
+<p class="eyebrow">QUANTLAB / EXPERIMENT 003 / OPTION PRICING</p>
+<h1>Black-Scholes, and how fast Monte Carlo gets there</h1>
+<p>Contract: European call, spot 100, strike 100, maturity 1 years,
+rate 5.00%, volatility 20.00%, dividend yield 0.00%. All inputs are parameters; no market data is used.
+Seed 0.</p>
+<h2>Closed form</h2><p>Black-Scholes call <b>10.4506</b>, put 5.5735.
+Put-call parity residual C − P − (S e<sup>−qT</sup> − K e<sup>−rT</sup>) = 0.0e+00.</p>
+<table><tr><th>Greek</th><th>Value</th></tr><tr><th>delta</th><td>0.6368</td></tr><tr><th>gamma</th><td>0.0188</td></tr><tr><th>vega</th><td>37.5240</td></tr><tr><th>theta</th><td>-6.4140</td></tr><tr><th>rho</th><td>53.2325</td></tr></table>
+<p>Vega and rho are per 1.00 change in volatility or rate (divide by 100 for per point). Theta is per year.</p>
+<h2>Monte Carlo with 100,000 paths</h2>
+<table><tr><th>Method</th><th>Price</th><th>Std error</th><th>95% CI</th><th>Error (SEs)</th><th>Variance reduction</th></tr><tr><th>plain</th><td>10.4362</td><td>0.0465</td><td>[10.3450, 10.5273]</td><td>-0.31</td><td>1.0x</td></tr><tr><th>antithetic</th><td>10.4721</td><td>0.0329</td><td>[10.4076, 10.5367]</td><td>+0.65</td><td>2.0x</td></tr><tr><th>control</th><td>10.4484</td><td>0.0178</td><td>[10.4136, 10.4832]</td><td>-0.12</td><td>6.9x</td></tr><tr><th>antithetic+control</th><td>10.4682</td><td>0.0248</td><td>[10.4197, 10.5168]</td><td>+0.71</td><td>3.5x</td></tr></table>
+<p>Antithetic variates pair every normal draw Z with −Z; the pair average is one sample, so the standard error is
+computed on pairs. The control variate is the discounted terminal stock price, whose expectation S<sub>0</sub>e<sup>−qT</sup> is known exactly.
+"Variance reduction" is how many times more plain paths would be needed for the same standard error.</p>
+<img src="convergence.png" alt="Monte Carlo convergence">
+<p>The standard error falls as 1/√n for every method; variance reduction shifts the line down rather than changing the slope.
+<b>Are the intervals honest?</b> Across 1,000 independent runs of 2,000 plain paths,
+94.6% of the 95% intervals contained the Black-Scholes price (binomial standard error 0.7%).</p>
+<h2>Asian option (no closed form)</h2>
+<p>An arithmetic-average Asian call with 252 monitoring dates has no closed-form price. Its geometric-average sibling does,
+and the two payoffs are almost perfectly correlated, so the geometric option is an excellent control variate.</p>
+<table><tr><th>Quantity</th><th>Value</th></tr>
+<tr><th>European call (Black-Scholes)</th><td>10.4506</td></tr>
+<tr><th>Geometric Asian, closed form</th><td>5.5655</td></tr>
+<tr><th>Geometric Asian, MC (check)</th><td>5.5210 ± 0.0673</td></tr>
+<tr><th>Arithmetic Asian, plain MC</th><td>5.7353 ± 0.0697</td></tr>
+<tr><th>Arithmetic Asian, geometric control variate</th><td><b>5.7813 ± 0.0019</b></td></tr>
+<tr><th>Variance reduction factor</th><td>1,311x</td></tr></table>
+<p>Averaging lowers volatility, so the Asian is cheaper than the European, and by the AM-GM inequality the arithmetic Asian is worth at least the geometric one.</p>
+<h2>Barrier option: discrete monitoring bias</h2>
+<p>A down-and-out call with barrier 90 dies if the price touches the barrier. The closed form assumes continuous monitoring:
+<b>8.6655</b> (vanilla 10.4506). A simulation that checks only on discrete dates misses crossings between them
+and overprices. The Broadie-Glasserman-Kou correction shifts the barrier by e<sup>±0.5826σ√Δt</sup> to translate between the two.</p>
+<table><tr><th>Monitoring dates</th><th>MC, discrete</th><th>BGK discrete formula</th><th>MC, shifted to continuous</th></tr><tr><th>4</th><td>9.9883 ± 0.0458</td><td>9.9626</td><td>8.9449 ± 0.0456</td></tr><tr><th>12</th><td>9.5682 ± 0.0457</td><td>9.5802</td><td>8.6583 ± 0.0452</td></tr><tr><th>52</th><td>9.1769 ± 0.0455</td><td>9.1736</td><td>8.6612 ± 0.0452</td></tr><tr><th>252</th><td>8.9083 ± 0.0454</td><td>8.9139</td><td>8.6564 ± 0.0452</td></tr></table>
+<img src="barrier.png" alt="Barrier option monitoring bias">
+<p>Even daily monitoring (252 dates) leaves a bias of several standard errors, so a naive simulation of a continuous barrier is wrong by more than its own confidence interval.
+The correction is asymptotic in Δt, so with very few monitoring dates (4 per year) it is visibly less accurate.</p>
+<h2>Limitations</h2><p>Black-Scholes assumes constant volatility and rates, continuous trading without costs, and lognormal prices.
+Real option markets show a volatility smile, which is exactly what implied volatility measures. Educational research, not investment advice.</p></html>
