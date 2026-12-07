@@ -1,0 +1,671 @@
+{
+  "config": {
+    "spot": 100.0,
+    "strike": 100.0,
+    "maturity": 1.0,
+    "rate": 0.05,
+    "sigma": 0.2,
+    "dividend": 0.0,
+    "kind": "call",
+    "seed": 0,
+    "paths": 100000,
+    "asian_steps": 252,
+    "barrier": 90.0,
+    "coverage_trials": 1000,
+    "coverage_paths": 2000
+  },
+  "summary": {
+    "contract": {
+      "spot": 100.0,
+      "strike": 100.0,
+      "maturity": 1.0,
+      "rate": 0.05,
+      "sigma": 0.2,
+      "dividend": 0.0,
+      "kind": "call"
+    },
+    "black_scholes": 10.450583572185565,
+    "black_scholes_put": 5.573526022256971,
+    "greeks": {
+      "delta": 0.6368306511756191,
+      "gamma": 0.018762017345846895,
+      "vega": 37.52403469169379,
+      "theta": -6.414027546438197,
+      "rho": 53.232481545376345
+    },
+    "put_call_parity_residual": 0.0,
+    "monte_carlo": {
+      "plain": {
+        "price": 10.436162828243596,
+        "std_error": 0.04651406201098207,
+        "ci_low": 10.344996941927409,
+        "ci_high": 10.527328714559783,
+        "samples": 100000,
+        "paths": 100000,
+        "error_in_std_errors": -0.3100297698911788
+      },
+      "antithetic": {
+        "price": 10.472146563336759,
+        "std_error": 0.032933596767281824,
+        "ci_low": 10.407597899791522,
+        "ci_high": 10.536695226881996,
+        "samples": 50000,
+        "paths": 100000,
+        "error_in_std_errors": 0.6547414575931244
+      },
+      "control": {
+        "price": 10.448367800848034,
+        "std_error": 0.017763955941256515,
+        "ci_low": 10.413551086980215,
+        "ci_high": 10.483184514715854,
+        "samples": 100000,
+        "paths": 100000,
+        "error_in_std_errors": -0.12473411580493031
+      },
+      "antithetic+control": {
+        "price": 10.46824293296518,
+        "std_error": 0.024754624178904665,
+        "ci_low": 10.419724761123703,
+        "ci_high": 10.516761104806658,
+        "samples": 50000,
+        "paths": 100000,
+        "error_in_std_errors": 0.7133762424341292
+      }
+    }
+  },
+  "convergence": [
+    {
+      "paths": 100,
+      "method": "plain",
+      "price": 11.33968092648897,
+      "std_error": 1.4687398044310132,
+      "ci_low": 8.461003807143783,
+      "ci_high": 14.218358045834158,
+      "samples": 100
+    },
+    {
+      "paths": 100,
+      "method": "antithetic",
+      "price": 9.680679929370678,
+      "std_error": 0.9239058860051188,
+      "ci_low": 7.869857667696076,
+      "ci_high": 11.49150219104528,
+      "samples": 50
+    },
+    {
+      "paths": 100,
+      "method": "control",
+      "price": 10.298563265417588,
+      "std_error": 0.4925755583207169,
+      "ci_low": 9.333132911444274,
+      "ci_high": 11.263993619390902,
+      "samples": 100
+    },
+    {
+      "paths": 100,
+      "method": "antithetic+control",
+      "price": 9.885127813954375,
+      "std_error": 0.7242168166041728,
+      "ci_low": 8.465688936411947,
+      "ci_high": 11.304566691496802,
+      "samples": 50
+    },
+    {
+      "paths": 215,
+      "method": "plain",
+      "price": 10.358677069419969,
+      "std_error": 0.9314523231854094,
+      "ci_low": 8.533064062660404,
+      "ci_high": 12.184290076179533,
+      "samples": 215
+    },
+    {
+      "paths": 214,
+      "method": "antithetic",
+      "price": 10.300542646742755,
+      "std_error": 0.6168040945705572,
+      "ci_low": 9.091628835867626,
+      "ci_high": 11.509456457617885,
+      "samples": 107
+    },
+    {
+      "paths": 215,
+      "method": "control",
+      "price": 10.276548717692371,
+      "std_error": 0.35745155116763233,
+      "ci_low": 9.575956551185836,
+      "ci_high": 10.977140884198906,
+      "samples": 215
+    },
+    {
+      "paths": 214,
+      "method": "antithetic+control",
+      "price": 10.407008366325416,
+      "std_error": 0.48329484827665076,
+      "ci_low": 9.459767869789431,
+      "ci_high": 11.3542488628614,
+      "samples": 107
+    },
+    {
+      "paths": 464,
+      "method": "plain",
+      "price": 10.336450648669333,
+      "std_error": 0.675834311627746,
+      "ci_low": 9.01183973836253,
+      "ci_high": 11.661061558976135,
+      "samples": 464
+    },
+    {
+      "paths": 464,
+      "method": "antithetic",
+      "price": 10.32561174406143,
+      "std_error": 0.45846752038202576,
+      "ci_low": 9.427031916031275,
+      "ci_high": 11.224191572091584,
+      "samples": 232
+    },
+    {
+      "paths": 464,
+      "method": "control",
+      "price": 10.521279439255832,
+      "std_error": 0.25664227872928197,
+      "ci_low": 10.018269816036149,
+      "ci_high": 11.024289062475514,
+      "samples": 464
+    },
+    {
+      "paths": 464,
+      "method": "antithetic+control",
+      "price": 10.380823721157196,
+      "std_error": 0.35004296741475344,
+      "ci_low": 9.694752111982751,
+      "ci_high": 11.06689533033164,
+      "samples": 232
+    },
+    {
+      "paths": 1000,
+      "method": "plain",
+      "price": 9.54969652226028,
+      "std_error": 0.438902374641587,
+      "ci_low": 8.689463675233664,
+      "ci_high": 10.409929369286896,
+      "samples": 1000
+    },
+    {
+      "paths": 1000,
+      "method": "antithetic",
+      "price": 10.58502520135041,
+      "std_error": 0.34467129196124646,
+      "ci_low": 9.909481882601478,
+      "ci_high": 11.260568520099342,
+      "samples": 500
+    },
+    {
+      "paths": 1000,
+      "method": "control",
+      "price": 10.240802146281883,
+      "std_error": 0.1746365435654602,
+      "ci_low": 9.898520810509021,
+      "ci_high": 10.583083482054745,
+      "samples": 1000
+    },
+    {
+      "paths": 1000,
+      "method": "antithetic+control",
+      "price": 10.544404819424017,
+      "std_error": 0.25131445324774254,
+      "ci_low": 10.051837542264066,
+      "ci_high": 11.036972096583968,
+      "samples": 500
+    },
+    {
+      "paths": 2154,
+      "method": "plain",
+      "price": 10.102018539894878,
+      "std_error": 0.30787449724271904,
+      "ci_low": 9.498595613540774,
+      "ci_high": 10.705441466248983,
+      "samples": 2154
+    },
+    {
+      "paths": 2154,
+      "method": "antithetic",
+      "price": 10.212081873667975,
+      "std_error": 0.22490685354607612,
+      "ci_low": 9.77127254084144,
+      "ci_high": 10.652891206494509,
+      "samples": 1077
+    },
+    {
+      "paths": 2154,
+      "method": "control",
+      "price": 10.485634627640296,
+      "std_error": 0.11984901816729679,
+      "ci_low": 10.250734868449907,
+      "ci_high": 10.720534386830685,
+      "samples": 2154
+    },
+    {
+      "paths": 2154,
+      "method": "antithetic+control",
+      "price": 10.26162576668501,
+      "std_error": 0.16734170467346093,
+      "ci_low": 9.933642052413488,
+      "ci_high": 10.58960948095653,
+      "samples": 1077
+    },
+    {
+      "paths": 4642,
+      "method": "plain",
+      "price": 10.386523722250352,
+      "std_error": 0.21483359747787234,
+      "ci_low": 9.965457608524547,
+      "ci_high": 10.807589835976158,
+      "samples": 4642
+    },
+    {
+      "paths": 4642,
+      "method": "antithetic",
+      "price": 10.511757168772434,
+      "std_error": 0.15153452433976386,
+      "ci_low": 10.214754958652088,
+      "ci_high": 10.808759378892779,
+      "samples": 2321
+    },
+    {
+      "paths": 4642,
+      "method": "control",
+      "price": 10.496039457936956,
+      "std_error": 0.08094932956587132,
+      "ci_low": 10.337381687415185,
+      "ci_high": 10.654697228458726,
+      "samples": 4642
+    },
+    {
+      "paths": 4642,
+      "method": "antithetic+control",
+      "price": 10.50636019202738,
+      "std_error": 0.11412499426749331,
+      "ci_low": 10.282679313527252,
+      "ci_high": 10.730041070527507,
+      "samples": 2321
+    },
+    {
+      "paths": 10000,
+      "method": "plain",
+      "price": 10.51944684805308,
+      "std_error": 0.1461804180566666,
+      "ci_low": 10.232938493417006,
+      "ci_high": 10.805955202689155,
+      "samples": 10000
+    },
+    {
+      "paths": 10000,
+      "method": "antithetic",
+      "price": 10.455839247934366,
+      "std_error": 0.1017398477661989,
+      "ci_low": 10.256432810520028,
+      "ci_high": 10.655245685348703,
+      "samples": 5000
+    },
+    {
+      "paths": 10000,
+      "method": "control",
+      "price": 10.44282031276918,
+      "std_error": 0.05558397648202318,
+      "ci_low": 10.333877720746894,
+      "ci_high": 10.551762904791467,
+      "samples": 10000
+    },
+    {
+      "paths": 10000,
+      "method": "antithetic+control",
+      "price": 10.468593914583863,
+      "std_error": 0.0770258137734334,
+      "ci_low": 10.317626093708045,
+      "ci_high": 10.619561735459682,
+      "samples": 5000
+    },
+    {
+      "paths": 21544,
+      "method": "plain",
+      "price": 10.454392029211935,
+      "std_error": 0.099704733945735,
+      "ci_low": 10.258974341590147,
+      "ci_high": 10.649809716833722,
+      "samples": 21544
+    },
+    {
+      "paths": 21544,
+      "method": "antithetic",
+      "price": 10.475102684077958,
+      "std_error": 0.07052650308094109,
+      "ci_low": 10.336873278083761,
+      "ci_high": 10.613332090072156,
+      "samples": 10772
+    },
+    {
+      "paths": 21544,
+      "method": "control",
+      "price": 10.422307373353657,
+      "std_error": 0.037840218333901186,
+      "ci_low": 10.348141908252078,
+      "ci_high": 10.496472838455237,
+      "samples": 21544
+    },
+    {
+      "paths": 21544,
+      "method": "antithetic+control",
+      "price": 10.474512601935112,
+      "std_error": 0.05308134679981254,
+      "ci_low": 10.3704750739566,
+      "ci_high": 10.578550129913625,
+      "samples": 10772
+    },
+    {
+      "paths": 46416,
+      "method": "plain",
+      "price": 10.468803497938216,
+      "std_error": 0.06834834943588047,
+      "ci_low": 10.334843194641133,
+      "ci_high": 10.6027638012353,
+      "samples": 46416
+    },
+    {
+      "paths": 46416,
+      "method": "antithetic",
+      "price": 10.42507094968909,
+      "std_error": 0.0479923258786147,
+      "ci_low": 10.331007719432696,
+      "ci_high": 10.519134179945484,
+      "samples": 23208
+    },
+    {
+      "paths": 46416,
+      "method": "control",
+      "price": 10.464751176977245,
+      "std_error": 0.02603108071314176,
+      "ci_low": 10.413731196300832,
+      "ci_high": 10.515771157653658,
+      "samples": 46416
+    },
+    {
+      "paths": 46416,
+      "method": "antithetic+control",
+      "price": 10.435076021667982,
+      "std_error": 0.03610436261760849,
+      "ci_low": 10.364312771252695,
+      "ci_high": 10.505839272083268,
+      "samples": 23208
+    },
+    {
+      "paths": 100000,
+      "method": "plain",
+      "price": 10.436162828243596,
+      "std_error": 0.04651406201098207,
+      "ci_low": 10.344996941927409,
+      "ci_high": 10.527328714559783,
+      "samples": 100000
+    },
+    {
+      "paths": 100000,
+      "method": "antithetic",
+      "price": 10.472146563336759,
+      "std_error": 0.032933596767281824,
+      "ci_low": 10.407597899791522,
+      "ci_high": 10.536695226881996,
+      "samples": 50000
+    },
+    {
+      "paths": 100000,
+      "method": "control",
+      "price": 10.448367800848034,
+      "std_error": 0.017763955941256515,
+      "ci_low": 10.413551086980215,
+      "ci_high": 10.483184514715854,
+      "samples": 100000
+    },
+    {
+      "paths": 100000,
+      "method": "antithetic+control",
+      "price": 10.46824293296518,
+      "std_error": 0.024754624178904665,
+      "ci_low": 10.419724761123703,
+      "ci_high": 10.516761104806658,
+      "samples": 50000
+    },
+    {
+      "paths": 215443,
+      "method": "plain",
+      "price": 10.462071912898116,
+      "std_error": 0.031721105346611496,
+      "ci_low": 10.399899688868956,
+      "ci_high": 10.524244136927276,
+      "samples": 215443
+    },
+    {
+      "paths": 215442,
+      "method": "antithetic",
+      "price": 10.45219344058439,
+      "std_error": 0.02241264687037688,
+      "ci_low": 10.408265459920237,
+      "ci_high": 10.496121421248542,
+      "samples": 107721
+    },
+    {
+      "paths": 215443,
+      "method": "control",
+      "price": 10.461554007332545,
+      "std_error": 0.012100816319700777,
+      "ci_low": 10.437836843162398,
+      "ci_high": 10.485271171502692,
+      "samples": 215443
+    },
+    {
+      "paths": 215442,
+      "method": "antithetic+control",
+      "price": 10.452209170318067,
+      "std_error": 0.016862892690062848,
+      "ci_low": 10.41915850797038,
+      "ci_high": 10.485259832665754,
+      "samples": 107721
+    },
+    {
+      "paths": 464159,
+      "method": "plain",
+      "price": 10.473001495892234,
+      "std_error": 0.021621563642102406,
+      "ci_low": 10.430624009864273,
+      "ci_high": 10.515378981920195,
+      "samples": 464159
+    },
+    {
+      "paths": 464158,
+      "method": "antithetic",
+      "price": 10.465734235184213,
+      "std_error": 0.01528261102209299,
+      "ci_low": 10.435780867991175,
+      "ci_high": 10.49568760237725,
+      "samples": 232079
+    },
+    {
+      "paths": 464159,
+      "method": "control",
+      "price": 10.459724715360494,
+      "std_error": 0.008242511314585123,
+      "ci_low": 10.443569690041743,
+      "ci_high": 10.475879740679245,
+      "samples": 464159
+    },
+    {
+      "paths": 464158,
+      "method": "antithetic+control",
+      "price": 10.462375458510447,
+      "std_error": 0.011501719558665531,
+      "ci_low": 10.439832502415182,
+      "ci_high": 10.484918414605712,
+      "samples": 232079
+    },
+    {
+      "paths": 1000000,
+      "method": "plain",
+      "price": 10.469705428358873,
+      "std_error": 0.01473579960741294,
+      "ci_low": 10.440823791844945,
+      "ci_high": 10.498587064872801,
+      "samples": 1000000
+    },
+    {
+      "paths": 1000000,
+      "method": "antithetic",
+      "price": 10.46433113746287,
+      "std_error": 0.010411515921979074,
+      "ci_low": 10.443924941231325,
+      "ci_high": 10.484737333694413,
+      "samples": 500000
+    },
+    {
+      "paths": 1000000,
+      "method": "control",
+      "price": 10.454543312015776,
+      "std_error": 0.0056133501228249226,
+      "ci_low": 10.443541347942425,
+      "ci_high": 10.465545276089127,
+      "samples": 1000000
+    },
+    {
+      "paths": 1000000,
+      "method": "antithetic+control",
+      "price": 10.461159561428104,
+      "std_error": 0.007836998251547827,
+      "ci_low": 10.445799327108167,
+      "ci_high": 10.476519795748041,
+      "samples": 500000
+    }
+  ],
+  "ci_coverage": {
+    "trials": 1000,
+    "paths_per_trial": 2000,
+    "coverage": 0.946,
+    "binomial_std_error": 0.006892024376045111
+  },
+  "asian": {
+    "steps": 252,
+    "paths": 50000,
+    "european_black_scholes": 10.450583572185565,
+    "geometric_closed_form": 5.565508831349343,
+    "geometric_mc": {
+      "price": 5.521017630629146,
+      "std_error": 0.03433748636450532,
+      "ci_low": 5.45371739403508,
+      "ci_high": 5.588317867223211,
+      "samples": 50000,
+      "paths": 50000
+    },
+    "arithmetic_plain": {
+      "price": 5.735263819580802,
+      "std_error": 0.03555787418778248,
+      "ci_low": 5.665571666805942,
+      "ci_high": 5.804955972355662,
+      "samples": 50000,
+      "paths": 50000
+    },
+    "arithmetic_control_variate": {
+      "price": 5.781318705059269,
+      "std_error": 0.0009820839944212445,
+      "ci_low": 5.779393855800411,
+      "ci_high": 5.783243554318128,
+      "samples": 50000,
+      "paths": 50000
+    },
+    "variance_reduction_factor": 1310.914332180867
+  },
+  "barrier": {
+    "barrier": 90.0,
+    "paths": 400000,
+    "continuous_closed_form": 8.665471658245664,
+    "vanilla_black_scholes": 10.450583572185565,
+    "by_monitoring": [
+      {
+        "monitoring_dates": 4,
+        "mc_discrete": {
+          "price": 9.988268216694088,
+          "std_error": 0.023366457010077436,
+          "ci_low": 9.942470802508034,
+          "ci_high": 10.034065630880143,
+          "samples": 400000,
+          "paths": 400000
+        },
+        "bgk_discrete_approximation": 9.962553397833599,
+        "mc_bgk_corrected_continuous": {
+          "price": 8.944888357773147,
+          "std_error": 0.02324888674145319,
+          "ci_low": 8.899321377079248,
+          "ci_high": 8.990455338467045,
+          "samples": 400000,
+          "paths": 400000
+        }
+      },
+      {
+        "monitoring_dates": 12,
+        "mc_discrete": {
+          "price": 9.56815424194632,
+          "std_error": 0.02329700666835585,
+          "ci_low": 9.522492947928754,
+          "ci_high": 9.613815535963887,
+          "samples": 400000,
+          "paths": 400000
+        },
+        "bgk_discrete_approximation": 9.580231489402886,
+        "mc_bgk_corrected_continuous": {
+          "price": 8.658297602107478,
+          "std_error": 0.023052979713460844,
+          "ci_low": 8.613114592132762,
+          "ci_high": 8.703480612082194,
+          "samples": 400000,
+          "paths": 400000
+        }
+      },
+      {
+        "monitoring_dates": 52,
+        "mc_discrete": {
+          "price": 9.176863982174934,
+          "std_error": 0.02323629785378547,
+          "ci_low": 9.13132167524747,
+          "ci_high": 9.222406289102398,
+          "samples": 400000,
+          "paths": 400000
+        },
+        "bgk_discrete_approximation": 9.173560507958449,
+        "mc_bgk_corrected_continuous": {
+          "price": 8.661221547738418,
+          "std_error": 0.023068875643323716,
+          "ci_low": 8.61600738231367,
+          "ci_high": 8.706435713163165,
+          "samples": 400000,
+          "paths": 400000
+        }
+      },
+      {
+        "monitoring_dates": 252,
+        "mc_discrete": {
+          "price": 8.90827391241002,
+          "std_error": 0.02316402068930226,
+          "ci_low": 8.862873266121847,
+          "ci_high": 8.953674558698195,
+          "samples": 400000,
+          "paths": 400000
+        },
+        "bgk_discrete_approximation": 8.91391999757473,
+        "mc_bgk_corrected_continuous": {
+          "price": 8.656416971095716,
+          "std_error": 0.023071159102760568,
+          "ci_low": 8.611198330172712,
+          "ci_high": 8.70163561201872,
+          "samples": 400000,
+          "paths": 400000
+        }
+      }
+    ]
+  }
+}
