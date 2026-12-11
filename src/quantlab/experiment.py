@@ -115,8 +115,7 @@ A fresh vendor download may differ. Raw vendor data is excluded from the public 
 optimized parameter. This entire period is descriptive research, not a held-out test; no significance or
 out-of-sample claim is made. One asset, one period, retrospective data, zero cash yield, fixed costs, and
 simplified fills limit conclusions. Future milestones: experiment tracking; prespecified train/validation/test
-and walk-forward evaluation with cost and parameter sensitivity; a dashboard; and an LLM research assistant
-whose suggestions must pass deterministic tests and review. No LLM makes trading decisions in this milestone.</p>
+and walk-forward evaluation with cost and parameter sensitivity; and a dashboard for comparing experiments.</p>
 <p>Source: <a href="https://github.com/ranaroussi/yfinance">yfinance documentation and source</a>.
 Educational research, not an investment recommendation.</p></html>'''
     (destination / "report.html").write_text(report)

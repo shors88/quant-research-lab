@@ -1,6 +1,6 @@
 # QuantLab
 
-An AI-assisted quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. The third prices options in closed form and by Monte Carlo. AI assists development; deterministic Python runs the research. An LLM agent is a future milestone.
+A quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. The third prices options in closed form and by Monte Carlo.
 
 ## Run the experiment
 
@@ -115,9 +115,8 @@ This initial experiment is descriptive historical research, **not an out-of-samp
 - **Milestone 2:** experiment tracking with versioned configurations, code revisions, and immutable artifacts.
 - **Milestone 3:** prespecified held-out periods, walk-forward evaluation, parameter/cost sensitivity, and multiple-testing controls.
 - **Milestone 4:** dashboard for comparing experiments and inspecting trades.
-- **Milestone 5:** constrained LLM research assistant with provenance, deterministic tools, and human review.
 
-For a résumé, describe this as a tested research pipeline and explain the timing/accounting decisions. Avoid portraying a single backtest as proven alpha. Educational research, not investment advice.
+Educational research, not investment advice.
 
 ## License
 
