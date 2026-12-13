@@ -164,7 +164,7 @@ def test_svi_fit_needs_enough_quotes():
 def test_vol_half_spread_has_a_floor():
     import pandas as pd
     iv = pd.DataFrame({"iv_bid": [math.nan, 0.199999], "iv_mid": [0.2, 0.2], "iv_ask": [0.21, 0.200001]})
-    assert vol_half_spread(iv).tolist() == pytest.approx([0.01, 0.0025])
+    assert vol_half_spread(iv).tolist() == pytest.approx([0.01, 0.001])
 
 
 def test_pipeline_recovers_synthetic_surface(result):
@@ -253,3 +253,12 @@ def test_svi_fit_avoids_butterfly_arbitrage_when_data_has_it():
     constrained, stats = fit_svi(k, iv, 1.0)
     assert butterfly_check(constrained, grid)["min_g"] > -1e-3
     assert stats["vol_rmse"] < 0.02
+
+
+def test_svi_fit_respects_lee_bound_and_keeps_vertex_near_data():
+    # A smile that is a straight line in k tempts an unconstrained fit to push b and m to extremes.
+    k = np.linspace(-0.3, 0.05, 30)
+    iv = 0.2 - 0.6 * k
+    params, _ = fit_svi(k, iv, 0.05)
+    assert params.b * (1 + abs(params.rho)) <= 2 + 1e-12
+    assert k.min() - 0.05 <= params.m <= k.max() + 0.05
