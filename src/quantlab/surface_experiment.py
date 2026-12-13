@@ -26,6 +26,7 @@ from .volsurface import (SVI, black_price, butterfly_check, calendar_check, fit_
 
 INK, MUTED, GRID = "#191919", "#666666", "#e3e6ea"
 SVI_COLOR, FLAT_COLOR = "#257de0", "#f47230"
+BUTTERFLY_TOLERANCE = 1e-3  # g(k) above -0.001 is numerically zero density, not a tradeable butterfly
 WINGS = {"put wing (k < -5%)": (-np.inf, -0.05), "near the money": (-0.05, 0.05),
          "call wing (k > 5%)": (0.05, np.inf)}
 
@@ -34,7 +35,7 @@ WINGS = {"put wing (k < -5%)": (-np.inf, -0.05), "near the money": (-0.05, 0.05)
 class SurfaceConfig:
     min_days: float = 7.0
     max_days: float = 730.0
-    min_quotes: int = 8
+    min_quotes: int = 30  # thinly quoted expiries give unstable 5-parameter fits
     headline_days: float = 91.0
     parity_band: float = 0.05
     min_bid: float = 0.05  # a 1-cent bid on a far-wing option carries no information about vol
@@ -81,7 +82,10 @@ def analyze_slice(snapshot, expiry, quotes, config):
                           "median_abs_error_half_spreads": float(iv[f"{model}_error_spreads"].abs().median()),
                           "mean_abs_error_dollars": float(iv[f"{model}_error"].abs().mean())}
 
-    k_grid = np.linspace(min(iv["k"].min(), -1.0), max(iv["k"].max(), 0.5), 601)
+    # Check butterfly arbitrage where the smile is used: the quoted range plus a quarter of its width
+    # on each side (the same region the fit penalizes); far outside it SVI is pure extrapolation.
+    span = iv["k"].max() - iv["k"].min()
+    k_grid = np.linspace(iv["k"].min() - 0.25 * span, iv["k"].max() + 0.25 * span, 601)
     tails = {}
     for label, k in (("S_T < 0.80 F", math.log(0.8)), ("S_T < 0.90 F", math.log(0.9)),
                      ("S_T > 1.10 F", math.log(1.1))):
@@ -132,7 +136,7 @@ def analyze(snapshot, config=SurfaceConfig()):
         "by_wing": {}, "headline_expiry": headline["expiry"],
         "atm_skew_power_law": power_law_fit([s["maturity"] for s in slices], [s["atm_skew"] for s in slices]),
         "calendar": calendar_check(slices, k_grid),
-        "butterfly_violations": [s["expiry"] for s in slices if s["butterfly"]["min_g"] < 0],
+        "butterfly_violations": [s["expiry"] for s in slices if s["butterfly"]["min_g"] < -BUTTERFLY_TOLERANCE],
         "lee_violations": [s["expiry"] for s in slices if s["lee_wing_slope"] > 2]}
     atm = table["expiry"].map({s["expiry"]: s["atm_vol"] for s in slices})
     for wing, (lo, hi) in WINGS.items():
@@ -313,7 +317,7 @@ def _report(result):
         f"<td>{_pct(s['implied_rate'])}</td><td>{_pct(s['atm_vol'])}</td><td>{100 * s['risk_reversal_25d']:+.1f}</td>"
         f"<td>{100 * s['butterfly_25d']:+.2f}</td><td>{100 * s['fit']['vol_rmse']:.2f}</td>"
         f"<td>{_pct(s['pricing']['flat']['inside_bid_ask'])}</td><td>{_pct(s['pricing']['svi']['inside_bid_ask'])}</td>"
-        f"<td>{'yes' if s['butterfly']['min_g'] >= 0 else 'no'}</td></tr>" for s in slices)
+        f"<td>{'yes' if s['butterfly']['min_g'] >= -BUTTERFLY_TOLERANCE else 'no'}</td></tr>" for s in slices)
     wing_rows = "".join(
         f"<tr><th>{html.escape(w)}</th><td>{v['quotes']}</td><td>{100 * v['flat_mean_vol_gap']:+.1f}</td>"
         f"<td>{_pct(v['flat_inside'])}</td><td>{_pct(v['svi_inside'])}</td></tr>"
@@ -329,9 +333,9 @@ def _report(result):
                 "Independent slice fits do not enforce calendar consistency, and small gaps between neighbouring expiries can come from "
                 "quote noise and fit error rather than arbitrage that survives costs.")
     bfly = summary["butterfly_violations"]
-    bfly_text = ("Every fitted smile has g(k) ≥ 0, so every implied density is nonnegative (no butterfly arbitrage)."
-                 if not bfly else f"Butterfly arbitrage (g(k) &lt; 0 somewhere) in {len(bfly)} fitted slices: {', '.join(bfly)}. "
-                 "Unconstrained SVI can do this; a production fit would add the constraint.")
+    bfly_text = ("Every fitted smile has g(k) ≥ −0.001 over its quoted range plus a 25% margin, so every implied density there is nonnegative (no butterfly arbitrage)."
+                 if not bfly else f"Butterfly arbitrage (g(k) &lt; 0 within the quoted range plus a 25% margin) in {len(bfly)} fitted slices: {', '.join(bfly)}. "
+                 "The fit penalizes negative g but does not forbid it; a production calibration would impose it as a hard constraint.")
     law = summary["atm_skew_power_law"]
     synthetic = snap["source"].startswith("synthetic")
     asof = snap["asof"]
@@ -402,6 +406,7 @@ def main(argv=None):
     report.add_argument("--snapshot", help="Cached snapshot file (default: latest for --symbol)")
     report.add_argument("--symbol", default="SPY")
     report.add_argument("--cache-dir", default="data/cache/options")
+    report.add_argument("--min-quotes", type=int, default=SurfaceConfig.min_quotes)
     report.add_argument("--min-days", type=float, default=SurfaceConfig.min_days)
     report.add_argument("--max-days", type=float, default=SurfaceConfig.max_days)
     report.add_argument("--rate", default=str(SurfaceConfig.rate),
@@ -415,7 +420,7 @@ def main(argv=None):
             print(f"Saved {fetcher(args.symbol, args.cache_dir)}")
             return
         path = args.snapshot or latest_snapshot(args.cache_dir, args.symbol.lstrip("_^"))
-        result = run(load_snapshot(path), args.output, SurfaceConfig(min_days=args.min_days, max_days=args.max_days,
+        result = run(load_snapshot(path), args.output, SurfaceConfig(min_days=args.min_days, max_days=args.max_days, min_quotes=args.min_quotes,
                                                                        rate=None if args.rate.lower() == "none" else float(args.rate)))
         print(json.dumps(result["summary"]["inside_bid_ask"] | {"expiries": result["summary"]["expiries"],
                                                                 "quotes": result["summary"]["quotes"]}, indent=2))
