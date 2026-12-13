@@ -37,6 +37,9 @@ class SurfaceConfig:
     min_quotes: int = 8
     headline_days: float = 91.0
     parity_band: float = 0.05
+    min_bid: float = 0.05  # a 1-cent bid on a far-wing option carries no information about vol
+    min_z: float = -4.0  # keep k / (ATM vol sqrt(T)) in [min_z, max_z], beyond that quotes are mostly noise
+    max_z: float = 3.0
     rate: float | None = 0.035  # continuously compounded; None = infer D from parity (European only)
 
 
@@ -48,7 +51,11 @@ def analyze_slice(snapshot, expiry, quotes, config):
     maturity = snapshot.maturity(expiry)
     parity = implied_forward(quotes, snapshot.spot, band=config.parity_band, maturity=maturity, rate=config.rate)
     forward, discount = parity["forward"], parity["discount"]
-    iv = slice_implied_vols(quotes, forward, discount, maturity)
+    iv = slice_implied_vols(quotes[quotes["bid"] >= config.min_bid], forward, discount, maturity)
+    if len(iv):
+        rough_atm = float(iv.loc[iv["k"].abs().nsmallest(4).index, "iv_mid"].median())
+        z = iv["k"] / (rough_atm * math.sqrt(maturity))
+        iv = iv[(z >= config.min_z) & (z <= config.max_z)].reset_index(drop=True)
     if len(iv) < config.min_quotes:
         raise ValueError(f"only {len(iv)} usable out-of-the-money quotes")
     weights = vol_half_spread(iv)
