@@ -37,6 +37,7 @@ class SurfaceConfig:
     min_quotes: int = 8
     headline_days: float = 91.0
     parity_band: float = 0.05
+    rate: float | None = 0.035  # continuously compounded; None = infer D from parity (European only)
 
 
 def _price(row, forward, discount, maturity, vol):
@@ -45,7 +46,7 @@ def _price(row, forward, discount, maturity, vol):
 
 def analyze_slice(snapshot, expiry, quotes, config):
     maturity = snapshot.maturity(expiry)
-    parity = implied_forward(quotes, snapshot.spot, band=config.parity_band)
+    parity = implied_forward(quotes, snapshot.spot, band=config.parity_band, maturity=maturity, rate=config.rate)
     forward, discount = parity["forward"], parity["discount"]
     iv = slice_implied_vols(quotes, forward, discount, maturity)
     if len(iv) < config.min_quotes:
@@ -54,7 +55,8 @@ def analyze_slice(snapshot, expiry, quotes, config):
     svi, stats = fit_svi(iv["k"], iv["iv_mid"], maturity, weights)
     atm_vol = float(svi.vol(0.0, maturity))
     k_put, k_call = strike_for_delta(svi, maturity, 0.75), strike_for_delta(svi, maturity, 0.25)
-    vol_put, vol_call = float(svi.vol(k_put, maturity)), float(svi.vol(k_call, maturity))
+    vol_put = float(svi.vol(k_put, maturity)) if math.isfinite(k_put) else math.nan
+    vol_call = float(svi.vol(k_call, maturity)) if math.isfinite(k_call) else math.nan
     atm_skew = float(svi.dw(0.0)) / (2 * math.sqrt(float(svi.w(0.0)) * maturity))
 
     iv = iv.assign(iv_svi=svi.vol(iv["k"], maturity), half_spread_vol=weights)
@@ -84,7 +86,7 @@ def analyze_slice(snapshot, expiry, quotes, config):
     return {"expiry": expiry.isoformat(), "days": maturity * 365, "maturity": maturity,
             "forward": forward, "discount": discount, "implied_rate": -math.log(discount) / maturity,
             "implied_carry": math.log(forward / snapshot.spot) / maturity,
-            "parity_pairs": parity["pairs_used"], "parity_residual_std": parity["parity_residual_std"],
+            "parity_method": parity["method"], "parity_pairs": parity["pairs_used"], "parity_residual_std": parity["parity_residual_std"],
             "quotes": int(len(iv)), "k_min": float(iv["k"].min()), "k_max": float(iv["k"].max()),
             "svi": svi, "fit": stats, "butterfly": butterfly_check(svi, k_grid),
             "lee_wing_slope": svi.b * (1 + abs(svi.rho)), "atm_vol": atm_vol,
@@ -138,6 +140,17 @@ def analyze(snapshot, config=SurfaceConfig()):
             "summary": summary, "slices": slices, "skipped": skipped, "table": table}
 
 
+def _finite(value):
+    """NaN (for example a 25-delta strike that does not exist) becomes JSON null."""
+    if isinstance(value, dict):
+        return {k: _finite(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_finite(v) for v in value]
+    if isinstance(value, (float, np.floating)) and not math.isfinite(value):
+        return None
+    return value
+
+
 def _jsonable(result):
     slices = []
     for s in result["slices"]:
@@ -151,7 +164,7 @@ def run(snapshot, output="reports/vol_surface", config=SurfaceConfig()):
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
     manifest = _jsonable(result)
-    (destination / "results.json").write_text(json.dumps(manifest, indent=2, default=float) + "\n")
+    (destination / "results.json").write_text(json.dumps(_finite(manifest), indent=2, default=float, allow_nan=False) + "\n")
     fits = pd.DataFrame([{"expiry": s["expiry"], "days": s["days"], "forward": s["forward"],
                           "discount": s["discount"], "quotes": s["quotes"], **s["svi"].as_dict(),
                           "atm_vol": s["atm_vol"], "rr_25d": s["risk_reversal_25d"], "bf_25d": s["butterfly_25d"],
@@ -286,6 +299,8 @@ def _report(result):
     snap, summary, slices = result["snapshot"], result["summary"], result["slices"]
     head = next(s for s in slices if s["expiry"] == summary["headline_expiry"])
     ib = summary["inside_bid_ask"]
+    rate = result["config"]["rate"]
+    vol_rmse = float(np.sqrt(np.mean((result["table"]["iv_svi"] - result["table"]["iv_mid"]) ** 2)))
     slice_rows = "".join(
         f"<tr><th>{s['expiry']}</th><td>{s['days']:.0f}</td><td>{s['quotes']}</td><td>{s['forward']:.2f}</td>"
         f"<td>{_pct(s['implied_rate'])}</td><td>{_pct(s['atm_vol'])}</td><td>{100 * s['risk_reversal_25d']:+.1f}</td>"
@@ -325,15 +340,15 @@ quotes across {summary['expiries']} expiries between {result['config']['min_days
 Input fingerprint <code>{html.escape(snap.get('sha256', 'n/a')[:16])}</code>.</p>
 <div class="kpis">
 <div class="kpi"><b>{_pct(ib['flat_atm_per_expiry'])}</b>of quotes inside the bid–ask with flat Black-Scholes, even using each expiry's own ATM vol</div>
-<div class="kpi"><b>{_pct(ib['svi'])}</b>inside the bid–ask with a 5-parameter SVI smile per expiry</div>
+<div class="kpi"><b>{_pct(ib['svi'])}</b>inside the bid–ask with a 5-parameter SVI smile per expiry (RMSE {100 * vol_rmse:.2f} vol points)</div>
 <div class="kpi"><b>{p80['svi'] / p80['flat_black_scholes']:.1f}x</b>the lognormal probability of a 20% fall by {head['expiry']} implied by option prices</div>
 </div>
 <h2>Method</h2>
 <ol>
-<li><b>Forward and discount from put-call parity.</b> For each expiry, regress call-minus-put mid prices on strike near the money: C − P = D(F − K).
-The slope is −D, the intercept DF. No assumption about rates or dividends is needed, and the implied rates in the table below come out of the quotes.</li>
+<li><b>Forward from put-call parity.</b> {"For each expiry, regress call-minus-put mid prices on strike near the money: C − P = D(F − K). The slope is −D, the intercept DF, so no rate or dividend assumption is needed."
+if rate is None else f"SPY options are American, and an in-the-money American put carries an early-exercise premium that makes C − P fall too fast in strike, so freely estimating the discount factor gives nonsense (rates of −40% at short expiries on this chain). Instead the discount uses a {rate:.2%} continuously compounded rate, and for each expiry the forward is the median of K + (C − P)/D over the six strikes nearest spot from below, where the put is out of the money. The forward then absorbs the dividend yield, which is never assumed."}</li>
 <li><b>Implied vols.</b> Out-of-the-money options only (puts below the forward, calls above), from bid, mid and ask, with the safeguarded Newton solver of Experiment 003 applied to Black-76 on the forward.</li>
-<li><b>SVI per expiry.</b> Fit total variance w(k) = a + b(ρ(k − m) + √((k − m)² + σ²)) to mid vols by weighted least squares, each residual divided by that quote's half bid–ask spread in vol. A residual of ±1 means "at the bid or ask".</li>
+<li><b>SVI per expiry.</b> Fit total variance w(k) = a + b(ρ(k − m) + √((k − m)² + σ²)) to mid vols by robust weighted least squares, each residual divided by that quote's half bid–ask spread in vol (a residual of ±1 means "at the bid or ask"), with b ≤ 2 (Lee's bound) and a penalty that pushes out butterfly arbitrage where the unconstrained fit has it.</li>
 <li><b>Flat Black-Scholes benchmark.</b> Price every quote with one vol per expiry: the smile's at-the-money vol. That is the most generous flat-vol model; one vol for the whole surface ({_pct(ib['one_vol'])}, the 30-day ATM) gets only {_pct(ib['one_vol_for_everything'])} of quotes inside the bid–ask.</li>
 <li><b>No-arbitrage checks.</b> Butterfly (Gatheral's g(k) ≥ 0, equivalent to a nonnegative density), calendar (total variance nondecreasing in maturity), and Lee's moment bound on the wings.</li>
 </ol>
@@ -357,13 +372,13 @@ For the {head['expiry']} expiry ({head['days']:.0f} days, forward {head['forward
 <img src="surface.png" alt="Total variance, term structure, ATM skew">
 <p>ATM skew |∂σ/∂k| falls with maturity roughly as T<sup>{law['alpha']:.2f}</sup>. Classical stochastic-volatility models such as Heston predict a skew that is flat at short maturities;
 the steep short-end power law observed in equity indexes (exponent near −0.5) is a key motivation for rough volatility models (Gatheral, Jaisson and Rosenbaum, 2018).</p>
-<table><tr><th>Expiry</th><th>Days</th><th>Quotes</th><th>Forward</th><th>Implied rate</th><th>ATM vol</th><th>25Δ RR (pts)</th><th>25Δ BF (pts)</th><th>Fit RMSE (pts)</th><th>Flat inside</th><th>SVI inside</th><th>No butterfly arb</th></tr>{slice_rows}</table>
+<table><tr><th>Expiry</th><th>Days</th><th>Quotes</th><th>Forward</th><th>{"Implied rate" if rate is None else "Rate used"}</th><th>ATM vol</th><th>25Δ RR (pts)</th><th>25Δ BF (pts)</th><th>Fit RMSE (pts)</th><th>Flat inside</th><th>SVI inside</th><th>No butterfly arb</th></tr>{slice_rows}</table>
 <h2>Arbitrage checks</h2>
 <p>{bfly_text} {cal_text} Lee's bound b(1 + |ρ|) ≤ 2 {"holds for every slice" if not summary['lee_violations'] else "fails for " + ", ".join(summary['lee_violations'])}.</p>
 {"<p>Skipped expiries: " + html.escape("; ".join(f"{s['expiry']} ({s['reason']})" for s in result['skipped'])) + ".</p>" if result['skipped'] else ""}
 <h2>Limitations</h2>
 <p>SPY options are American and SPY pays dividends. Using out-of-the-money options and near-the-money put-call parity keeps the early-exercise premium small, but the European
-formulas are an approximation; SPX options (European, cash-settled) avoid this and the same code runs on them with <code>--symbol _SPX</code>. Quotes are delayed snapshot
+formulas are an approximation; SPX options (European, cash-settled) avoid this and the same code runs on them with <code>--symbol ^SPX --rate none</code> (free parity regression). Quotes are delayed snapshot
 quotes, not trades; the snapshot is one moment, so this is a cross-section, not a time series. Each expiry is fit independently; a joint arbitrage-free surface
 (for example SSVI) is the natural next step, and would feed a local-volatility model for pricing the path-dependent options of Experiment 003 consistently with the smile.
 Educational research, not investment advice.</p></html>'''
@@ -382,6 +397,9 @@ def main(argv=None):
     report.add_argument("--cache-dir", default="data/cache/options")
     report.add_argument("--min-days", type=float, default=SurfaceConfig.min_days)
     report.add_argument("--max-days", type=float, default=SurfaceConfig.max_days)
+    report.add_argument("--rate", default=str(SurfaceConfig.rate),
+                        help="Continuously compounded rate for discounting, or 'none' to infer it from "
+                             "put-call parity (European options only)")
     report.add_argument("--output", default="reports/vol_surface")
     args = parser.parse_args(argv)
     try:
@@ -390,7 +408,8 @@ def main(argv=None):
             print(f"Saved {fetcher(args.symbol, args.cache_dir)}")
             return
         path = args.snapshot or latest_snapshot(args.cache_dir, args.symbol.lstrip("_^"))
-        result = run(load_snapshot(path), args.output, SurfaceConfig(min_days=args.min_days, max_days=args.max_days))
+        result = run(load_snapshot(path), args.output, SurfaceConfig(min_days=args.min_days, max_days=args.max_days,
+                                                                       rate=None if args.rate.lower() == "none" else float(args.rate)))
         print(json.dumps(result["summary"]["inside_bid_ask"] | {"expiries": result["summary"]["expiries"],
                                                                 "quotes": result["summary"]["quotes"]}, indent=2))
         print(f"Report: {Path(args.output).resolve() / 'report.html'}")
