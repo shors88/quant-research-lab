@@ -16,6 +16,7 @@ dev = ["pytest>=8"]
 quantlab = "quantlab.experiment:main"
 quantlab-ml = "quantlab.ml_experiment:main"
 quantlab-options = "quantlab.options_experiment:main"
+quantlab-surface = "quantlab.surface_experiment:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
