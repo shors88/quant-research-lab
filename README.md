@@ -90,9 +90,9 @@ quantlab-surface report --snapshot tests/fixtures/spy_chain_synthetic.json --out
 
 Experiment 003 assumes one volatility. This experiment asks how wrong that is on real quotes. `src/quantlab/chains.py` downloads and fingerprints snapshots (raw vendor files stay in the ignored `data/cache/options/`, like price snapshots); `src/quantlab/volsurface.py` contains the math:
 
-1. **Forward and discount from put-call parity.** Per expiry, regress call-minus-put mids on strike near the money (C − P = D(F − K)). No rate or dividend assumptions; implied rates come out of the quotes.
+1. **Forward from put-call parity.** SPY options are American: an in-the-money put's early-exercise premium biases a free parity regression (on the December 2026 chain it implied rates near −40% at short expiries). So the discount uses `--rate` (default 3.5%, continuously compounded) and each expiry's forward is the median of K + (C − P)/D over the strikes just below spot, where the put is out of the money; the dividend yield is never assumed. For European options (SPX), `--rate none` regresses C − P = D(F − K) and infers D too.
 2. **Implied vols** of bid, mid and ask for out-of-the-money options with the Experiment 003 solver, applied as Black-76 on the forward.
-3. **SVI per expiry** (Gatheral's raw parameterization), weighted least squares in vol space with each residual scaled by that quote's half bid–ask spread, parameterized so total variance cannot go negative, with several starts.
+3. **SVI per expiry** (Gatheral's raw parameterization), robust weighted least squares in vol space with each residual scaled by that quote's half bid–ask spread, parameterized so total variance cannot go negative, wings within Lee's bound, several starts, and a butterfly-arbitrage penalty applied when the unconstrained fit needs it.
 4. **No-arbitrage diagnostics:** butterfly (Gatheral's g(k) ≥ 0), calendar (total variance nondecreasing in maturity) and Lee's wing bound.
 5. **Where Black-Scholes breaks:** every quote priced with flat vol (each expiry's own ATM vol, and one vol for everything) versus the SVI smile, measured in bid–ask half-spreads and by moneyness region; 25-delta risk reversals and butterflies; the ATM skew term structure and its power-law exponent; the risk-neutral density in closed form (Breeden–Litzenberger) and tail probabilities versus lognormal.
 

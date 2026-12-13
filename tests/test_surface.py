@@ -9,7 +9,7 @@ from scipy.integrate import quad
 from scipy.special import ndtr
 
 from quantlab.chains import (load_snapshot, parse_cboe, parse_occ, synthetic_cboe, synthetic_surface)
-from quantlab.surface_experiment import analyze, main, run
+from quantlab.surface_experiment import SurfaceConfig, analyze, main, run
 from quantlab.volsurface import (SVI, black_price, butterfly_check, calendar_check, fit_svi, implied_forward,
                                  lognormal_prob_below, power_law_fit, slice_implied_vols, strike_for_delta,
                                  vol_half_spread)
@@ -25,9 +25,12 @@ def snapshot():
     return parse_cboe(synthetic_cboe())
 
 
+EUROPEAN = SurfaceConfig(rate=None)  # synthetic quotes are European: infer D from parity
+
+
 @pytest.fixture(scope="module")
 def result(snapshot):
-    return analyze(snapshot)
+    return analyze(snapshot, EUROPEAN)
 
 
 def test_bundled_fixture_matches_generator():
@@ -226,5 +229,27 @@ def test_yahoo_snapshot_uses_the_last_session_close_not_the_download_time(tmp_pa
     assert snap.asof == reference.asof.replace(minute=0)  # 4:00 p.m. New York on Friday 2026-01-09
     assert snap.metadata["asof_inferred_from_last_trade"]
     assert len(snap.quotes) == len(reference.quotes)
-    result = analyze(snap)
+    result = analyze(snap, EUROPEAN)
     assert result["summary"]["inside_bid_ask"]["svi"] > 0.97
+
+
+def test_fixed_rate_forward_is_robust_to_american_put_premium():
+    snap = parse_cboe(synthetic_cboe(american_put_premium=1.0))
+    expiry, quotes = sorted(snap.quotes.groupby("expiry"))[3]
+    maturity = snap.maturity(expiry)
+    true_forward = SPOT * math.exp((RATE - DIVIDEND) * maturity)
+    free = implied_forward(quotes, SPOT)
+    fixed = implied_forward(quotes, SPOT, maturity=maturity, rate=RATE)
+    assert free["discount"] > math.exp(-RATE * maturity) + 0.002  # regression overstates D
+    assert abs(fixed["forward"] - true_forward) < 0.02 < abs(free["forward"] - true_forward)
+
+
+def test_svi_fit_avoids_butterfly_arbitrage_when_data_has_it():
+    k = np.linspace(-0.6, 0.6, 30)
+    iv = ARBITRAGEABLE.vol(k, 1.0)
+    grid = np.linspace(-0.75, 0.75, 301)
+    free, _ = fit_svi(k, iv, 1.0, butterfly_penalty=0)
+    assert butterfly_check(free, grid)["min_g"] < 0
+    constrained, stats = fit_svi(k, iv, 1.0)
+    assert butterfly_check(constrained, grid)["min_g"] > -1e-3
+    assert stats["vol_rmse"] < 0.02
