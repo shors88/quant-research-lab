@@ -100,14 +100,15 @@ def two_sided(quotes):
     return q[(q["bid"] > 0) & (q["ask"] >= q["bid"]) & np.isfinite(q["bid"]) & np.isfinite(q["ask"])]
 
 
-def implied_forward(quotes, spot, band=0.05, min_pairs=3, maturity=None, rate=None, nearest=6):
+def implied_forward(quotes, spot, band=0.05, min_pairs=3, maturity=None, rate=None, nearest=4):
     """Forward F and discount factor D from put-call parity, C - P = D (F - K).
 
     With ``rate`` (and ``maturity``) given, D = exp(-rate T) is fixed and F is the median of
-    K + (C - P) / D over the ``nearest`` strikes at or below spot. That is the right mode for
-    American options such as SPY: an in-the-money American put carries an early-exercise premium
-    that makes C - P fall too fast in K, so a free regression overstates D (implied rates far below
-    zero). At strikes below spot the put is out of the money and the bias is small.
+    K + (C - P) / D over the ``nearest`` strikes to spot. That is the right mode for American
+    options such as SPY: in-the-money American puts (and calls before an ex-dividend date) carry
+    early-exercise premia that grow with moneyness, so a free regression across strikes overstates
+    D (implied rates far below zero). At the strikes closest to spot both options are nearly at the
+    money and the premia are smallest.
 
     Without ``rate``, regress C - P on K near the money: slope = -D, intercept = D F (exact for
     European options, used for SPX and the synthetic test chain).
@@ -120,10 +121,8 @@ def implied_forward(quotes, spot, band=0.05, min_pairs=3, maturity=None, rate=No
         raise ValueError("Too few strikes with two-sided call and put quotes to infer the forward")
     if rate is not None:
         discount = math.exp(-rate * maturity)
-        below = pairs[pairs.index <= spot]
-        below = below if len(below) >= min_pairs else pairs
-        order = np.argsort(np.abs(below.index.to_numpy(dtype=float) - spot))[:nearest]
-        near = below.iloc[np.sort(order)]
+        order = np.argsort(np.abs(pairs.index.to_numpy(dtype=float) - spot))[:nearest]
+        near = pairs.iloc[np.sort(order)]
         estimates = near.index.to_numpy(dtype=float) + (near["call"] - near["put"]).to_numpy() / discount
         forward = float(np.median(estimates))
         return {"forward": forward, "discount": discount, "pairs_used": int(len(near)),
@@ -186,7 +185,7 @@ def vol_half_spread(iv):
     return np.maximum(half, MIN_HALF_SPREAD_VOL)
 
 
-def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=100.0):
+def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=1000.0):
     """Weighted least squares of SVI implied vols against market implied vols.
 
     Residuals are in vol space divided by ``weights`` (half the bid-ask spread in vol), so the fit
@@ -213,7 +212,7 @@ def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=100.0):
         b = 2 * u / (1 + abs(rho))
         return SVI(v - b * sigma * math.sqrt(1 - rho**2), b, rho, m, sigma)
 
-    k_check = np.linspace(k.min() - 0.25 * span, k.max() + 0.25 * span, 41)
+    k_check = np.linspace(k.min() - 0.25 * span, k.max() + 0.25 * span, 81)
 
     def residual(x, penalty=0.0):
         params = unpack(x)

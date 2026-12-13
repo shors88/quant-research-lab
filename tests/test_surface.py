@@ -25,7 +25,7 @@ def snapshot():
     return parse_cboe(synthetic_cboe())
 
 
-EUROPEAN = SurfaceConfig(rate=None)  # synthetic quotes are European: infer D from parity
+EUROPEAN = SurfaceConfig(rate=None, min_quotes=8)  # synthetic quotes are European: infer D from parity
 
 
 @pytest.fixture(scope="module")
@@ -192,7 +192,7 @@ def test_flat_black_scholes_misprices_the_wings_in_the_expected_direction(result
 
 def test_report_from_bundled_fixture(tmp_path):
     out = tmp_path / "report"
-    main(["report", "--snapshot", str(FIXTURE), "--output", str(out)])
+    main(["report", "--snapshot", str(FIXTURE), "--output", str(out), "--min-quotes", "8"])
     for name in ("report.html", "results.json", "svi_fits.csv", "smiles.png", "surface.png",
                  "pricing_error.png", "density.png"):
         assert (out / name).stat().st_size > 0
