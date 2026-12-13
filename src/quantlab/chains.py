@@ -210,9 +210,11 @@ def synthetic_surface(maturity, rho=-0.7, eta=1.0, gamma=0.5):
 
 
 def synthetic_cboe(spot=600.0, rate=0.04, dividend=0.012, expiries_days=(14, 28, 63, 91, 182, 364),
-                   strike_step=5.0, tick=0.01, seed=0, asof=SYNTHETIC_ASOF):
+                   strike_step=5.0, tick=0.01, seed=0, asof=SYNTHETIC_ASOF, american_put_premium=0.0):
     """CBOE-format JSON whose quotes are European prices from ``synthetic_surface`` with a
-    realistic bid-ask spread, so the full pipeline has a known answer."""
+    realistic bid-ask spread, so the full pipeline has a known answer. ``american_put_premium``
+    adds a stylized early-exercise premium, that fraction of K (1 - D) times moneyness, to
+    in-the-money puts, mimicking how American puts distort put-call parity."""
     rng = np.random.default_rng(seed)
     options = []
     for days in expiries_days:
@@ -228,6 +230,8 @@ def synthetic_cboe(spot=600.0, rate=0.04, dividend=0.012, expiries_days=(14, 28,
             vol = float(svi.vol(k, maturity))
             for kind, letter in (("call", "C"), ("put", "P")):
                 price = float(black_price(forward, discount, strike, maturity, vol, kind))
+                if kind == "put" and strike > forward:
+                    price += american_put_premium * strike * (1 - discount) * min(strike / forward - 1, 1) * 10
                 half = max(0.5 * tick, 0.02 * price, 0.02) * (1 + 0.5 * rng.random())
                 bid = math.floor((price - half) / tick) * tick
                 ask = math.ceil((price + half) / tick) * tick

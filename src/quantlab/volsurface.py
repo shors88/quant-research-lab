@@ -100,12 +100,17 @@ def two_sided(quotes):
     return q[(q["bid"] > 0) & (q["ask"] >= q["bid"]) & np.isfinite(q["bid"]) & np.isfinite(q["ask"])]
 
 
-def implied_forward(quotes, spot, band=0.05, min_pairs=3):
+def implied_forward(quotes, spot, band=0.05, min_pairs=3, maturity=None, rate=None, nearest=6):
     """Forward F and discount factor D from put-call parity, C - P = D (F - K).
 
-    Regress call minus put mid on strike across strikes near the money with two-sided quotes in
-    both the call and the put: slope = -D, intercept = D F. Using several strikes averages out
-    quote noise; near-the-money strikes minimize the early-exercise premium of American options.
+    With ``rate`` (and ``maturity``) given, D = exp(-rate T) is fixed and F is the median of
+    K + (C - P) / D over the ``nearest`` strikes at or below spot. That is the right mode for
+    American options such as SPY: an in-the-money American put carries an early-exercise premium
+    that makes C - P fall too fast in K, so a free regression overstates D (implied rates far below
+    zero). At strikes below spot the put is out of the money and the bias is small.
+
+    Without ``rate``, regress C - P on K near the money: slope = -D, intercept = D F (exact for
+    European options, used for SPX and the synthetic test chain).
     """
     q = two_sided(quotes).assign(mid=lambda x: (x["bid"] + x["ask"]) / 2)
     calls = q[q["kind"] == "call"].set_index("strike")["mid"]
@@ -113,6 +118,16 @@ def implied_forward(quotes, spot, band=0.05, min_pairs=3):
     pairs = pd.concat({"call": calls, "put": puts}, axis=1, join="inner").sort_index()
     if len(pairs) < min_pairs:
         raise ValueError("Too few strikes with two-sided call and put quotes to infer the forward")
+    if rate is not None:
+        discount = math.exp(-rate * maturity)
+        below = pairs[pairs.index <= spot]
+        below = below if len(below) >= min_pairs else pairs
+        order = np.argsort(np.abs(below.index.to_numpy(dtype=float) - spot))[:nearest]
+        near = below.iloc[np.sort(order)]
+        estimates = near.index.to_numpy(dtype=float) + (near["call"] - near["put"]).to_numpy() / discount
+        forward = float(np.median(estimates))
+        return {"forward": forward, "discount": discount, "pairs_used": int(len(near)),
+                "parity_residual_std": float(np.std(estimates - forward)), "method": "fixed rate"}
     near = pairs[np.abs(pairs.index.to_numpy(dtype=float) / spot - 1) <= band]
     if len(near) < min_pairs:
         order = np.argsort(np.abs(pairs.index.to_numpy() / spot - 1))
@@ -134,7 +149,7 @@ def implied_forward(quotes, spot, band=0.05, min_pairs=3):
     forward = intercept / discount
     residual = diff - (intercept + slope * strikes)
     return {"forward": float(forward), "discount": float(discount), "pairs_used": int(len(strikes)),
-            "parity_residual_std": float(residual.std(ddof=0))}
+            "parity_residual_std": float(residual.std(ddof=0)), "method": "parity regression"}
 
 
 def slice_implied_vols(quotes, forward, discount, maturity):
@@ -171,13 +186,16 @@ def vol_half_spread(iv):
     return np.maximum(half, MIN_HALF_SPREAD_VOL)
 
 
-def fit_svi(k, iv, maturity, weights=None):
+def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=100.0):
     """Weighted least squares of SVI implied vols against market implied vols.
 
     Residuals are in vol space divided by ``weights`` (half the bid-ask spread in vol), so the fit
     tries hardest where quotes are tight and a residual of 1 means "at the bid or the ask".
     The parameterization uses the curve's minimum variance v >= 0 instead of ``a`` so that total
-    variance can never go negative. A soft-L1 loss (quadratic within about two half-spreads, linear
+    variance can never go negative, and b <= 2 keeps the wings inside Lee's moment bound. Butterfly
+    arbitrage is discouraged by penalty residuals ``butterfly_penalty * max(0, -g(k))`` on a grid
+    a little wider than the quotes (unconstrained SVI fits often produce negative densities).
+    A soft-L1 loss (quadratic within about two half-spreads, linear
     beyond) keeps a few stale quotes from bending the whole smile. Several starting points guard
     against local minima.
     """
@@ -192,22 +210,32 @@ def fit_svi(k, iv, maturity, weights=None):
         v, b, rho, m, sigma = x
         return SVI(v - b * sigma * math.sqrt(1 - rho**2), b, rho, m, sigma)
 
-    def residual(x):
-        model = unpack(x).vol(k, maturity)
-        return (model - iv) / weights
+    k_check = np.linspace(k.min() - 0.25 * span, k.max() + 0.25 * span, 41)
 
-    lower = [0.0, 1e-6, -0.999, k.min() - span, 1e-4]
-    upper = [max(w_mkt.max(), 1e-6) * 2, 10.0, 0.999, k.max() + span, 2 * span + 1.0]
+    def residual(x, penalty=0.0):
+        params = unpack(x)
+        fit = (params.vol(k, maturity) - iv) / weights
+        if not penalty:
+            return fit
+        with np.errstate(divide="ignore", invalid="ignore"):
+            g = np.nan_to_num(params.g(k_check), nan=-1.0)
+        return np.concatenate([fit, penalty * np.maximum(0.0, -g)])
+
+    lower = [1e-8, 1e-6, -0.999, k.min() - span, 1e-4]
+    upper = [max(w_mkt.max(), 1e-6) * 2, 2.0, 0.999, k.max() + span, 2 * span + 1.0]
+    options = dict(bounds=(lower, upper), x_scale="jac", max_nfev=4000, loss="soft_l1", f_scale=2.0)
     best = None
     for rho0 in (-0.9, -0.5, 0.0):
         for sigma0 in (0.02, 0.1, 0.3):
             for m0 in (0.0, 0.5 * (k.min() + k.max())):
                 x0 = np.clip([0.8 * w_mkt.min(), 0.1, rho0, m0, sigma0], lower, upper)
-                x0[0] = min(x0[0], upper[0] * 0.99)
-                fit = least_squares(residual, x0, bounds=(lower, upper), x_scale="jac", max_nfev=4000,
-                                    loss="soft_l1", f_scale=2.0)
+                x0[0] = min(max(x0[0], 2e-8), upper[0] * 0.99)
+                fit = least_squares(residual, x0, **options)
                 if best is None or fit.cost < best.cost:
                     best = fit
+    if butterfly_penalty and unpack(best.x).g(k_check).min() < 0:
+        # Second stage, only when needed: restart from the unconstrained optimum with the penalty.
+        best = least_squares(residual, best.x, kwargs={"penalty": butterfly_penalty}, **options)
     params = unpack(best.x)
     scaled = (params.vol(k, maturity) - iv) / weights
     return params, {"weighted_rmse": float(np.sqrt(np.mean(scaled**2))),
@@ -220,7 +248,10 @@ def strike_for_delta(params, maturity, call_delta):
     def error(k):
         w = float(params.w(k))
         return ndtr(-k / math.sqrt(w) + math.sqrt(w) / 2) - call_delta
-    return brentq(error, -5.0, 5.0)
+    lo, hi = -3.0, 3.0
+    if error(lo) * error(hi) > 0:
+        return math.nan  # the smile's wing is too steep for that delta to exist in [-3, 3]
+    return brentq(error, lo, hi)
 
 
 def butterfly_check(params, k_grid):
