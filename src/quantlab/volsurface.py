@@ -24,7 +24,7 @@ from scipy.special import ndtr
 
 from .options import bs_price, implied_vol
 
-MIN_HALF_SPREAD_VOL = 0.0025  # floor on the vol-space weight, 0.25 vol points
+MIN_HALF_SPREAD_VOL = 0.001  # floor on the vol-space weight, 0.1 vol points
 
 
 @dataclass(frozen=True)
@@ -192,7 +192,8 @@ def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=100.0):
     Residuals are in vol space divided by ``weights`` (half the bid-ask spread in vol), so the fit
     tries hardest where quotes are tight and a residual of 1 means "at the bid or the ask".
     The parameterization uses the curve's minimum variance v >= 0 instead of ``a`` so that total
-    variance can never go negative, and b <= 2 keeps the wings inside Lee's moment bound. Butterfly
+    variance can never go negative, and the wing slope is parameterized so that b (1 + |rho|) <= 2,
+    Lee's moment bound, always holds. Butterfly
     arbitrage is discouraged by penalty residuals ``butterfly_penalty * max(0, -g(k))`` on a grid
     a little wider than the quotes (unconstrained SVI fits often produce negative densities).
     A soft-L1 loss (quadratic within about two half-spreads, linear
@@ -207,7 +208,9 @@ def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=100.0):
     span = max(k.max() - k.min(), 0.05)
 
     def unpack(x):
-        v, b, rho, m, sigma = x
+        # u in (0, 1] scales the wing slope to Lee's bound: b (1 + |rho|) = 2 u <= 2.
+        v, u, rho, m, sigma = x
+        b = 2 * u / (1 + abs(rho))
         return SVI(v - b * sigma * math.sqrt(1 - rho**2), b, rho, m, sigma)
 
     k_check = np.linspace(k.min() - 0.25 * span, k.max() + 0.25 * span, 41)
@@ -221,14 +224,16 @@ def fit_svi(k, iv, maturity, weights=None, butterfly_penalty=100.0):
             g = np.nan_to_num(params.g(k_check), nan=-1.0)
         return np.concatenate([fit, penalty * np.maximum(0.0, -g)])
 
-    lower = [1e-8, 1e-6, -0.999, k.min() - span, 1e-4]
-    upper = [max(w_mkt.max(), 1e-6) * 2, 2.0, 0.999, k.max() + span, 2 * span + 1.0]
+    # The vertex m stays inside the quoted range (slightly widened): otherwise a fit can treat one
+    # wing as a straight line and park the vertex far outside the data with an extreme b and rho.
+    lower = [1e-8, 1e-6, -0.999, k.min() - 0.1 * span, 1e-4]
+    upper = [max(w_mkt.max(), 1e-6) * 2, 1.0, 0.999, k.max() + 0.1 * span, 2 * span + 1.0]
     options = dict(bounds=(lower, upper), x_scale="jac", max_nfev=4000, loss="soft_l1", f_scale=2.0)
     best = None
     for rho0 in (-0.9, -0.5, 0.0):
         for sigma0 in (0.02, 0.1, 0.3):
             for m0 in (0.0, 0.5 * (k.min() + k.max())):
-                x0 = np.clip([0.8 * w_mkt.min(), 0.1, rho0, m0, sigma0], lower, upper)
+                x0 = np.clip([0.8 * w_mkt.min(), 0.05 * (1 + abs(rho0)), rho0, m0, sigma0], lower, upper)
                 x0[0] = min(max(x0[0], 2e-8), upper[0] * 0.99)
                 fit = least_squares(residual, x0, **options)
                 if best is None or fit.cost < best.cost:
