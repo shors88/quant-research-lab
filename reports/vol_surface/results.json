@@ -1,0 +1,895 @@
+{
+  "snapshot": {
+    "underlying": "SPY",
+    "spot": 705.2899780273438,
+    "asof": "2026-12-11T16:15:00-05:00",
+    "source": "yahoo",
+    "contracts": 8220,
+    "expiries": 26,
+    "two_sided_quotes": 7283,
+    "asof_inferred_from_last_trade": true,
+    "file": "SPY-yahoo-raw.csv",
+    "sha256": "00c3359547b45d228d1f3360d4b04feb5cdeea47792c9995b8faad769d0c5c02"
+  },
+  "config": {
+    "min_days": 7.0,
+    "max_days": 730.0,
+    "min_quotes": 8,
+    "headline_days": 91.0,
+    "parity_band": 0.05
+  },
+  "summary": {
+    "quotes": 2007,
+    "expiries": 12,
+    "inside_bid_ask": {
+      "svi": 0.3991031390134529,
+      "flat_atm_per_expiry": 0.03288490284005979,
+      "one_vol_for_everything": 0.03487792725460887,
+      "one_vol": 0.18921359029191728
+    },
+    "median_abs_error_half_spreads": {
+      "svi": 1.4218330303177638,
+      "flat_atm_per_expiry": 45.47251354722478
+    },
+    "by_wing": {
+      "put wing (k < -5%)": {
+        "quotes": 748,
+        "flat_inside": 0.0,
+        "svi_inside": 0.39572192513368987,
+        "flat_mean_vol_gap": 0.22699501706631808
+      },
+      "near the money": {
+        "quotes": 489,
+        "flat_inside": 0.05930470347648262,
+        "svi_inside": 0.48466257668711654,
+        "flat_mean_vol_gap": -8.092332072295116e-05
+      },
+      "call wing (k > 5%)": {
+        "quotes": 770,
+        "flat_inside": 0.048051948051948054,
+        "svi_inside": 0.34805194805194806,
+        "flat_mean_vol_gap": -0.03214871650776051
+      }
+    },
+    "headline_expiry": "2027-03-19",
+    "atm_skew_power_law": {
+      "alpha": -0.4036833692074901,
+      "coefficient": 0.3040155777759194
+    },
+    "calendar": {
+      "pairs_checked": 11,
+      "violations": [
+        {
+          "early": "2026-12-22",
+          "late": "2026-12-23",
+          "worst_total_variance_gap": -5.5270332570947836e-05,
+          "k_range": [
+            -0.07999999999999996,
+            -0.07499999999999996
+          ]
+        },
+        {
+          "early": "2027-06-17",
+          "late": "2027-06-30",
+          "worst_total_variance_gap": -2.541568553900836e-05,
+          "k_range": [
+            0.18000000000000005,
+            0.2
+          ]
+        },
+        {
+          "early": "2027-09-17",
+          "late": "2027-09-30",
+          "worst_total_variance_gap": -0.0002969797389654853,
+          "k_range": [
+            0.15500000000000014,
+            0.2
+          ]
+        }
+      ]
+    },
+    "butterfly_violations": [
+      "2026-12-23",
+      "2027-02-26",
+      "2027-04-30",
+      "2027-06-30"
+    ],
+    "lee_violations": []
+  },
+  "slices": [
+    {
+      "expiry": "2026-12-22",
+      "days": 10.989583333333334,
+      "maturity": 0.030108447488584475,
+      "forward": 705.7166751728074,
+      "discount": 1.015780940992839,
+      "implied_rate": -0.5200439729146525,
+      "implied_carry": 0.020087797546595426,
+      "parity_pairs": 51,
+      "parity_residual_std": 0.0838857948347294,
+      "quotes": 115,
+      "k_min": -0.24929556876680545,
+      "k_max": 0.1253978806746053,
+      "fit": {
+        "weighted_rmse": 2.5329374566375904,
+        "vol_rmse": 0.011110626480850275
+      },
+      "butterfly": {
+        "min_g": 0.05440714120090563,
+        "k_at_min_g": -0.5775,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.3930258121690055,
+      "atm_vol": 0.19637309006294854,
+      "put_25d_vol": 0.22883554069342027,
+      "call_25d_vol": 0.1751450966701954,
+      "risk_reversal_25d": -0.05369044402322487,
+      "butterfly_25d": 0.005617228618859299,
+      "atm_skew": -1.1369261150700458,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.06086956521739131,
+          "median_abs_error_half_spreads": 16.374301047647396,
+          "mean_abs_error_dollars": 0.515942867404497
+        },
+        "svi": {
+          "inside_bid_ask": 0.17391304347826086,
+          "median_abs_error_half_spreads": 2.5422803376731467,
+          "mean_abs_error_dollars": 0.09752170261440266
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.0023621807699755314,
+          "flat_black_scholes": 3.251159862559104e-11
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.018057765098622128,
+          "flat_black_scholes": 0.001052336064238406
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.00026522652975158323,
+          "flat_black_scholes": 0.002445166232046714
+        }
+      },
+      "svi": {
+        "a": -0.15830184445822804,
+        "b": 0.25873814984869953,
+        "rho": 0.5190099040239423,
+        "m": 0.5000913301160007,
+        "sigma": 0.7190573336930421
+      }
+    },
+    {
+      "expiry": "2026-12-23",
+      "days": 11.989583333333334,
+      "maturity": 0.03284817351598174,
+      "forward": 705.734924173974,
+      "discount": 1.0143230769230782,
+      "implied_rate": -0.43294555508933963,
+      "implied_carry": 0.019199572357758515,
+      "parity_pairs": 14,
+      "parity_residual_std": 0.07747329514077196,
+      "quotes": 30,
+      "k_min": -0.08226734259028665,
+      "k_max": 0.11910240917436232,
+      "fit": {
+        "weighted_rmse": 0.5588440789819643,
+        "vol_rmse": 0.001621143577946345
+      },
+      "butterfly": {
+        "min_g": -0.009396413900995979,
+        "k_at_min_g": 0.12749999999999995,
+        "violation_fraction": 0.02329450915141431
+      },
+      "lee_wing_slope": 0.027208836354289567,
+      "atm_vol": 0.20374069942578651,
+      "put_25d_vol": 0.23681421482588497,
+      "call_25d_vol": 0.17686363533620728,
+      "risk_reversal_25d": -0.05995057948967769,
+      "butterfly_25d": 0.0030982256552596066,
+      "atm_skew": -1.21793454511139,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.06666666666666667,
+          "median_abs_error_half_spreads": 20.180088195638817,
+          "mean_abs_error_dollars": 0.6984096260263067
+        },
+        "svi": {
+          "inside_bid_ask": 0.8333333333333334,
+          "median_abs_error_half_spreads": 0.4614979891104998,
+          "mean_abs_error_dollars": 0.023666474736076876
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.0008458387136547643,
+          "flat_black_scholes": 8.480933451738973e-10
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.022059871498637737,
+          "flat_black_scholes": 0.0022925932557226747
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.0002812149088028404,
+          "flat_black_scholes": 0.004667041455268639
+        }
+      },
+      "svi": {
+        "a": -4.2707010679933943e-05,
+        "b": 0.023177756808595063,
+        "rho": 0.1739201760974404,
+        "m": 0.06280891956420333,
+        "sigma": 0.03436577642909588
+      }
+    },
+    {
+      "expiry": "2027-01-15",
+      "days": 34.98958333333333,
+      "maturity": 0.09586187214611872,
+      "forward": 707.4245900430666,
+      "discount": 1.013507692307693,
+      "implied_rate": -0.13996468486920383,
+      "implied_carry": 0.03152455362800211,
+      "parity_pairs": 14,
+      "parity_residual_std": 0.1565459692944861,
+      "quotes": 129,
+      "k_min": -1.0603728267803532,
+      "k_max": 0.22395660768284933,
+      "fit": {
+        "weighted_rmse": 1.0371451687370796,
+        "vol_rmse": 0.004753939932247406
+      },
+      "butterfly": {
+        "min_g": 0.004339660018125885,
+        "k_at_min_g": 0.5,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.3061954640629089,
+      "atm_vol": 0.18921359029191728,
+      "put_25d_vol": 0.22731312381645588,
+      "call_25d_vol": 0.16491561813627087,
+      "risk_reversal_25d": -0.06239750568018501,
+      "butterfly_25d": 0.006900780684446078,
+      "atm_skew": -0.7731991846900752,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.023255813953488372,
+          "median_abs_error_half_spreads": 30.99999999999997,
+          "mean_abs_error_dollars": 0.7516233242075299
+        },
+        "svi": {
+          "inside_bid_ask": 0.46511627906976744,
+          "median_abs_error_half_spreads": 1.0757323022567424,
+          "mean_abs_error_dollars": 0.055169501814745676
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.014787891319293409,
+          "flat_black_scholes": 7.851139860148631e-05
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.06340745869037398,
+          "flat_black_scholes": 0.03843226991998268
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.017066781485288063,
+          "flat_black_scholes": 0.04884030248211646
+        }
+      },
+      "svi": {
+        "a": -0.08542643620040791,
+        "b": 0.21411327168732683,
+        "rho": 0.4300629832514596,
+        "m": 0.3068978565533477,
+        "sigma": 0.45278490787840864
+      }
+    },
+    {
+      "expiry": "2027-01-29",
+      "days": 48.989583333333336,
+      "maturity": 0.13421803652968037,
+      "forward": 708.5519586774205,
+      "discount": 1.011130522264018,
+      "implied_rate": -0.08247053922141946,
+      "implied_carry": 0.03437956728265057,
+      "parity_pairs": 70,
+      "parity_residual_std": 0.17994405062258811,
+      "quotes": 223,
+      "k_min": -0.3790745016756633,
+      "k_max": 0.2447115510867796,
+      "fit": {
+        "weighted_rmse": 1.0956375350280696,
+        "vol_rmse": 0.0050352756980128555
+      },
+      "butterfly": {
+        "min_g": 0.14933078781603626,
+        "k_at_min_g": -0.69,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.639726191220935,
+      "atm_vol": 0.1895754935719772,
+      "put_25d_vol": 0.2310021120647657,
+      "call_25d_vol": 0.16237012279800794,
+      "risk_reversal_25d": -0.06863198926675776,
+      "butterfly_25d": 0.007110623859409609,
+      "atm_skew": -0.7243662263081587,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.03139013452914798,
+          "median_abs_error_half_spreads": 48.19582247282483,
+          "mean_abs_error_dollars": 1.4799081669010221
+        },
+        "svi": {
+          "inside_bid_ask": 0.23766816143497757,
+          "median_abs_error_half_spreads": 1.9980994492782955,
+          "mean_abs_error_dollars": 0.09879018334470567
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.023985709142227835,
+          "flat_black_scholes": 0.0007410390152259716
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.08562055364889819,
+          "flat_black_scholes": 0.06913156271489641
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.03578338501745959,
+          "flat_black_scholes": 0.07970859235762573
+        }
+      },
+      "svi": {
+        "a": -0.0857346380248688,
+        "b": 0.3787397699812324,
+        "rho": 0.6890916717107244,
+        "m": 0.4104842388738017,
+        "sigma": 0.3224138281470965
+      }
+    },
+    {
+      "expiry": "2027-02-26",
+      "days": 76.98958333333333,
+      "maturity": 0.21093036529680365,
+      "forward": 710.8735801421332,
+      "discount": 1.0164924108174762,
+      "implied_rate": -0.07755112945330196,
+      "implied_carry": 0.0373847249533756,
+      "parity_pairs": 58,
+      "parity_residual_std": 0.13786216407176627,
+      "quotes": 196,
+      "k_min": -0.2936176017404975,
+      "k_max": 0.25787906175642095,
+      "fit": {
+        "weighted_rmse": 0.5807720690092196,
+        "vol_rmse": 0.0017806601370298715
+      },
+      "butterfly": {
+        "min_g": -0.035664046249949496,
+        "k_at_min_g": 0.4375,
+        "violation_fraction": 0.11980033277870217
+      },
+      "lee_wing_slope": 0.1108384479327767,
+      "atm_vol": 0.1878657171400536,
+      "put_25d_vol": 0.23057225461430714,
+      "call_25d_vol": 0.15895693042314843,
+      "risk_reversal_25d": -0.07161532419115871,
+      "butterfly_25d": 0.006898875378674202,
+      "atm_skew": -0.6185652669501385,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.01020408163265306,
+          "median_abs_error_half_spreads": 39.08996643034427,
+          "mean_abs_error_dollars": 2.5876129136551325
+        },
+        "svi": {
+          "inside_bid_ask": 0.3979591836734694,
+          "median_abs_error_half_spreads": 1.3711989919511254,
+          "mean_abs_error_dollars": 0.09194453233398689
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.040512524493659954,
+          "flat_black_scholes": 0.005493846881978138
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.11728775313321453,
+          "flat_black_scholes": 0.11940105085586472
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.08311696988811013,
+          "flat_black_scholes": 0.12552880098895913
+        }
+      },
+      "svi": {
+        "a": -0.01853053503260406,
+        "b": 0.10410511782702962,
+        "rho": 0.06467818534084438,
+        "m": 0.13842630408411544,
+        "sigma": 0.21826610418680925
+      }
+    },
+    {
+      "expiry": "2027-03-19",
+      "days": 97.98958333333333,
+      "maturity": 0.2684646118721461,
+      "forward": 712.0699508415989,
+      "discount": 1.0122021978021984,
+      "implied_rate": -0.04517672188932305,
+      "implied_carry": 0.03563641959286201,
+      "parity_pairs": 14,
+      "parity_residual_std": 0.23420996832365595,
+      "quotes": 153,
+      "k_min": -1.0467152342879935,
+      "k_max": 0.3593817541280768,
+      "fit": {
+        "weighted_rmse": 1.0665674613851577,
+        "vol_rmse": 0.004176763227254949
+      },
+      "butterfly": {
+        "min_g": 0.09330898101659682,
+        "k_at_min_g": 0.5,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.4264481059019982,
+      "atm_vol": 0.18869598277275618,
+      "put_25d_vol": 0.22863438106195735,
+      "call_25d_vol": 0.1617218183621762,
+      "risk_reversal_25d": -0.06691256269978116,
+      "butterfly_25d": 0.0064821169393106115,
+      "atm_skew": -0.5071973932248257,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.05228758169934641,
+          "median_abs_error_half_spreads": 60.33332308619389,
+          "mean_abs_error_dollars": 1.8091925124760113
+        },
+        "svi": {
+          "inside_bid_ask": 0.4117647058823529,
+          "median_abs_error_half_spreads": 1.5507014566963955,
+          "mean_abs_error_dollars": 0.11033602442323695
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.04685087997371148,
+          "flat_black_scholes": 0.012759856588763793
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.13288222020571486,
+          "flat_black_scholes": 0.15179858612269342
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.12735822511081696,
+          "flat_black_scholes": 0.15298269874884174
+        }
+      },
+      "svi": {
+        "a": -0.1665971230490057,
+        "b": 0.3071363679029174,
+        "rho": 0.38846502878745404,
+        "m": 0.4065322230427422,
+        "sigma": 0.6080919775775702
+      }
+    },
+    {
+      "expiry": "2027-04-30",
+      "days": 139.98958333333334,
+      "maturity": 0.38353310502283106,
+      "forward": 714.8094147305148,
+      "discount": 1.0009993373472774,
+      "implied_rate": -0.0026043080220496434,
+      "implied_carry": 0.034956355961781704,
+      "parity_pairs": 54,
+      "parity_residual_std": 0.13501010432921398,
+      "quotes": 145,
+      "k_min": -0.2991389477918671,
+      "k_max": 0.24142864517286108,
+      "fit": {
+        "weighted_rmse": 0.5028449556472091,
+        "vol_rmse": 0.0012571123891180229
+      },
+      "butterfly": {
+        "min_g": -0.040883884864965914,
+        "k_at_min_g": 0.4575,
+        "violation_fraction": 0.09983361064891846
+      },
+      "lee_wing_slope": 0.12496916697469836,
+      "atm_vol": 0.192488010524778,
+      "put_25d_vol": 0.23705295105247062,
+      "call_25d_vol": 0.15859156943237243,
+      "risk_reversal_25d": -0.07846138162009819,
+      "butterfly_25d": 0.005334249717643513,
+      "atm_skew": -0.5064912331046489,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.034482758620689655,
+          "median_abs_error_half_spreads": 25.803096555489265,
+          "mean_abs_error_dollars": 3.4226914182261954
+        },
+        "svi": {
+          "inside_bid_ask": 0.5655172413793104,
+          "median_abs_error_half_spreads": 0.7179134839818643,
+          "mean_abs_error_dollars": 0.13314458218960004
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.07568660627337116,
+          "flat_black_scholes": 0.03497136992372527
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.1691605804959253,
+          "flat_black_scholes": 0.20490323348539213
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.18885809005792087,
+          "flat_black_scholes": 0.1951336046738279
+        }
+      },
+      "svi": {
+        "a": -0.013447155586096667,
+        "b": 0.11735806853471176,
+        "rho": 0.06485364436391866,
+        "m": 0.17335245050327075,
+        "sigma": 0.1758247474101355
+      }
+    },
+    {
+      "expiry": "2027-06-17",
+      "days": 187.98958333333331,
+      "maturity": 0.5150399543378995,
+      "forward": 718.3882109141148,
+      "discount": 1.0022307692307701,
+      "implied_rate": -0.004326430872966396,
+      "implied_carry": 0.03572746522891703,
+      "parity_pairs": 14,
+      "parity_residual_std": 0.17201217053799045,
+      "quotes": 206,
+      "k_min": -2.3285148646064804,
+      "k_max": 0.5213655319349474,
+      "fit": {
+        "weighted_rmse": 1.0766299241340955,
+        "vol_rmse": 0.0059367832797449244
+      },
+      "butterfly": {
+        "min_g": 0.09725715219783021,
+        "k_at_min_g": 0.5213655319349474,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.4525901532078531,
+      "atm_vol": 0.18866407325514,
+      "put_25d_vol": 0.2285895904287258,
+      "call_25d_vol": 0.16002773244196417,
+      "risk_reversal_25d": -0.06856185798676162,
+      "butterfly_25d": 0.005644588180204968,
+      "atm_skew": -0.383208538103394,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.024271844660194174,
+          "median_abs_error_half_spreads": 73.80345035893505,
+          "mean_abs_error_dollars": 2.4969540027865644
+        },
+        "svi": {
+          "inside_bid_ask": 0.3932038834951456,
+          "median_abs_error_half_spreads": 1.4779583237981775,
+          "mean_abs_error_dollars": 0.16025282053872428
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.08295318618602647,
+          "flat_black_scholes": 0.05701134410743099
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.18503341632964285,
+          "flat_black_scholes": 0.23870940792078427
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.23438899185188522,
+          "flat_black_scholes": 0.22016714500404344
+        }
+      },
+      "svi": {
+        "a": -0.23670941778604745,
+        "b": 0.3492826046186575,
+        "rho": 0.29577066599690977,
+        "m": 0.43752099340733275,
+        "sigma": 0.739916401547057
+      }
+    },
+    {
+      "expiry": "2027-06-30",
+      "days": 200.98958333333334,
+      "maturity": 0.550656392694064,
+      "forward": 718.6813218811373,
+      "discount": 0.9986594403554353,
+      "implied_rate": 0.0024361090078882514,
+      "implied_carry": 0.03415741837307203,
+      "parity_pairs": 57,
+      "parity_residual_std": 0.09749370361920116,
+      "quotes": 177,
+      "k_min": -0.32358922380531396,
+      "k_max": 0.32532470177780576,
+      "fit": {
+        "weighted_rmse": 2.687358957331952,
+        "vol_rmse": 0.006721351180467246
+      },
+      "butterfly": {
+        "min_g": -0.020906460030499507,
+        "k_at_min_g": 0.5,
+        "violation_fraction": 0.024958402662229616
+      },
+      "lee_wing_slope": 0.1633706765530626,
+      "atm_vol": 0.19119024572177118,
+      "put_25d_vol": 0.2330770316322109,
+      "call_25d_vol": 0.1584791966462923,
+      "risk_reversal_25d": -0.07459783498591863,
+      "butterfly_25d": 0.004587868417480434,
+      "atm_skew": -0.4068761561896756,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.03954802259887006,
+          "median_abs_error_half_spreads": 32.747780531994444,
+          "mean_abs_error_dollars": 3.768931241036038
+        },
+        "svi": {
+          "inside_bid_ask": 0.6497175141242938,
+          "median_abs_error_half_spreads": 0.8323279223046156,
+          "mean_abs_error_dollars": 0.35256670602387863
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.0966331106834067,
+          "flat_black_scholes": 0.06656408651320007
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.19648768558279645,
+          "flat_black_scholes": 0.2508901168985528
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.25245979196330803,
+          "flat_black_scholes": 0.22882347846405238
+        }
+      },
+      "svi": {
+        "a": -0.029676599528911662,
+        "b": 0.15083617037075372,
+        "rho": 0.0831001354084977,
+        "m": 0.22727944524348734,
+        "sigma": 0.2649552139593586
+      }
+    },
+    {
+      "expiry": "2027-09-17",
+      "days": 279.98958333333337,
+      "maturity": 0.7670947488584475,
+      "forward": 724.600839783655,
+      "discount": 1.002874725274726,
+      "implied_rate": -0.0037421728648441006,
+      "implied_carry": 0.0352132547726129,
+      "parity_pairs": 14,
+      "parity_residual_std": 0.18431305700554176,
+      "quotes": 213,
+      "k_min": -2.4112336675263784,
+      "k_max": 0.5844986060276129,
+      "fit": {
+        "weighted_rmse": 1.1165212294769913,
+        "vol_rmse": 0.005724524713566166
+      },
+      "butterfly": {
+        "min_g": 0.1368918892200927,
+        "k_at_min_g": 0.559534170414663,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.6229277191968805,
+      "atm_vol": 0.18860805270522554,
+      "put_25d_vol": 0.2270508152512877,
+      "call_25d_vol": 0.15910310165405012,
+      "risk_reversal_25d": -0.06794771359723759,
+      "butterfly_25d": 0.00446890574744338,
+      "atm_skew": -0.31705769427985026,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.03755868544600939,
+          "median_abs_error_half_spreads": 84.54173563554347,
+          "mean_abs_error_dollars": 3.3544391993390192
+        },
+        "svi": {
+          "inside_bid_ask": 0.28169014084507044,
+          "median_abs_error_half_spreads": 1.7916350918586297,
+          "mean_abs_error_dollars": 0.19385082411205654
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.11242951144190673,
+          "flat_black_scholes": 0.10235766080043568
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.21989997054011423,
+          "flat_black_scholes": 0.2893729513408081
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.29419609714100203,
+          "flat_black_scholes": 0.25476588740748407
+        }
+      },
+      "svi": {
+        "a": -0.3319263045593197,
+        "b": 0.4506653238708543,
+        "rho": 0.38224018179706,
+        "m": 0.601664165008622,
+        "sigma": 0.8323719830351175
+      }
+    },
+    {
+      "expiry": "2027-09-30",
+      "days": 292.9895833333333,
+      "maturity": 0.8027111872146119,
+      "forward": 725.1734905102139,
+      "discount": 0.9952614773763152,
+      "implied_rate": 0.005917178045867226,
+      "implied_carry": 0.03463498370299742,
+      "parity_pairs": 42,
+      "parity_residual_std": 0.10448766950939578,
+      "quotes": 177,
+      "k_min": -0.2948417839248008,
+      "k_max": 0.3163318136754719,
+      "fit": {
+        "weighted_rmse": 1.9063881301359455,
+        "vol_rmse": 0.004765970325339864
+      },
+      "butterfly": {
+        "min_g": 0.049348278184439195,
+        "k_at_min_g": 0.5,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.1330300556316623,
+      "atm_vol": 0.19297586507856568,
+      "put_25d_vol": 0.23241516341303795,
+      "call_25d_vol": 0.15804404691943852,
+      "risk_reversal_25d": -0.07437111649359943,
+      "butterfly_25d": 0.00225374008767254,
+      "atm_skew": -0.34135438754094155,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.04519774011299435,
+          "median_abs_error_half_spreads": 19.53948660399036,
+          "mean_abs_error_dollars": 4.633510629976848
+        },
+        "svi": {
+          "inside_bid_ask": 0.632768361581921,
+          "median_abs_error_half_spreads": 0.6050233092980035,
+          "mean_abs_error_dollars": 0.2936111890206629
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.13047896350404703,
+          "flat_black_scholes": 0.11425957260371622
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.23389887276577653,
+          "flat_black_scholes": 0.3005071931539268
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.3171982342754528,
+          "flat_black_scholes": 0.26183197341171505
+        }
+      },
+      "svi": {
+        "a": -0.0066485083293988285,
+        "b": 0.12056227233403884,
+        "rho": -0.10341363891250561,
+        "m": 0.21714408442267624,
+        "sigma": 0.17777536966348176
+      }
+    },
+    {
+      "expiry": "2027-12-17",
+      "days": 370.9895833333333,
+      "maturity": 1.016409817351598,
+      "forward": 730.8630648213473,
+      "discount": 0.9999758241758249,
+      "implied_rate": 2.3785795849624832e-05,
+      "implied_carry": 0.035042048170481656,
+      "parity_pairs": 14,
+      "parity_residual_std": 0.21394828744752062,
+      "quotes": 243,
+      "k_min": -2.6822031109481683,
+      "k_max": 0.7055712503818464,
+      "fit": {
+        "weighted_rmse": 1.8853566558569697,
+        "vol_rmse": 0.005781284128611444
+      },
+      "butterfly": {
+        "min_g": 0.036357587198022456,
+        "k_at_min_g": 0.7055712503818464,
+        "violation_fraction": 0.0
+      },
+      "lee_wing_slope": 0.319001033854171,
+      "atm_vol": 0.18793589679751074,
+      "put_25d_vol": 0.22436968392526696,
+      "call_25d_vol": 0.15948448178711633,
+      "risk_reversal_25d": -0.06488520213815063,
+      "butterfly_25d": 0.003991186058680901,
+      "atm_skew": -0.26755793859496807,
+      "pricing": {
+        "flat": {
+          "inside_bid_ask": 0.01646090534979424,
+          "median_abs_error_half_spreads": 91.99999936753974,
+          "mean_abs_error_dollars": 3.700321202963741
+        },
+        "svi": {
+          "inside_bid_ask": 0.2139917695473251,
+          "median_abs_error_half_spreads": 2.928443838312198,
+          "mean_abs_error_dollars": 0.24929387691680402
+        }
+      },
+      "tails": {
+        "S_T < 0.80 F": {
+          "svi": 0.13444052525456152,
+          "flat_black_scholes": 0.1394088492577965
+        },
+        "S_T < 0.90 F": {
+          "svi": 0.24416839960359984,
+          "flat_black_scholes": 0.32227747488798864
+        },
+        "S_T > 1.10 F": {
+          "svi": 0.32473988117271346,
+          "flat_black_scholes": 0.2749976258731105
+        }
+      },
+      "svi": {
+        "a": -0.20501767584683814,
+        "b": 0.29954684366366846,
+        "rho": 0.06494540203650329,
+        "m": 0.33553612314624254,
+        "sigma": 0.7548487499570797
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "expiry": "2026-12-21",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2026-12-24",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2026-12-31",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2027-01-08",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2027-01-22",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2027-02-19",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2027-03-31",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2027-04-16",
+      "reason": "f(a) and f(b) must have different signs"
+    },
+    {
+      "expiry": "2027-05-28",
+      "reason": "f(a) and f(b) must have different signs"
+    }
+  ]
+}
