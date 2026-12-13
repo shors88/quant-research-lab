@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>QuantLab · SPY implied volatility surface</title>
+<style>body{max-width:1080px;margin:48px auto;padding:0 24px;font:17px/1.65 system-ui;color:#192a3c;background:#fafbfc}h1,h2{line-height:1.2}img{width:100%}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid #ccd5df}th:first-child{text-align:left}.eyebrow{color:#356b80}.kpis{display:flex;gap:16px;flex-wrap:wrap}.kpi{flex:1;min-width:200px;background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px 18px}.kpi b{display:block;font-size:28px}code{font-size:14px}</style>
+<p class="eyebrow">QUANTLAB / EXPERIMENT 004 / IMPLIED VOLATILITY SURFACE</p>
+<h1>Where Black-Scholes breaks: calibrating to the SPY option chain</h1>
+<p>Snapshot: yahoo quotes as of 2026-12-11T16:15:00-05:00,
+spot 705.29, 8,220 listed contracts across 26 expiries. Calibrated: 2,007 out-of-the-money
+quotes across 12 expiries between 7 and 730 days.
+Input fingerprint <code>00c3359547b45d22</code>.</p>
+<div class="kpis">
+<div class="kpi"><b>3.3%</b>of quotes inside the bid–ask with flat Black-Scholes, even using each expiry's own ATM vol</div>
+<div class="kpi"><b>39.9%</b>inside the bid–ask with a 5-parameter SVI smile per expiry</div>
+<div class="kpi"><b>3.7x</b>the lognormal probability of a 20% fall by 2027-03-19 implied by option prices</div>
+</div>
+<h2>Method</h2>
+<ol>
+<li><b>Forward and discount from put-call parity.</b> For each expiry, regress call-minus-put mid prices on strike near the money: C − P = D(F − K).
+The slope is −D, the intercept DF. No assumption about rates or dividends is needed, and the implied rates in the table below come out of the quotes.</li>
+<li><b>Implied vols.</b> Out-of-the-money options only (puts below the forward, calls above), from bid, mid and ask, with the safeguarded Newton solver of Experiment 003 applied to Black-76 on the forward.</li>
+<li><b>SVI per expiry.</b> Fit total variance w(k) = a + b(ρ(k − m) + √((k − m)² + σ²)) to mid vols by weighted least squares, each residual divided by that quote's half bid–ask spread in vol. A residual of ±1 means "at the bid or ask".</li>
+<li><b>Flat Black-Scholes benchmark.</b> Price every quote with one vol per expiry: the smile's at-the-money vol. That is the most generous flat-vol model; one vol for the whole surface (18.9%, the 30-day ATM) gets only 3.5% of quotes inside the bid–ask.</li>
+<li><b>No-arbitrage checks.</b> Butterfly (Gatheral's g(k) ≥ 0, equivalent to a nonnegative density), calendar (total variance nondecreasing in maturity), and Lee's moment bound on the wings.</li>
+</ol>
+<h2>The smile</h2>
+<img src="smiles.png" alt="Implied volatility smiles by expiry with SVI fits">
+<p>Every expiry shows the equity skew: out-of-the-money puts trade at much higher implied vols than at-the-money options, and the smile steepens as expiry approaches.
+A flat line, which is what Black-Scholes assumes, cannot pass through these points.</p>
+<table><tr><th>Region</th><th>Quotes</th><th>Avg market vol − ATM vol (pts)</th><th>Flat BS inside bid–ask</th><th>SVI inside bid–ask</th></tr><tr><th>put wing (k &lt; -5%)</th><td>748</td><td>+22.7</td><td>0.0%</td><td>39.6%</td></tr><tr><th>near the money</th><td>489</td><td>-0.0</td><td>5.9%</td><td>48.5%</td></tr><tr><th>call wing (k &gt; 5%)</th><td>770</td><td>-3.2</td><td>4.8%</td><td>34.8%</td></tr></table>
+<h2>Pricing error</h2>
+<img src="pricing_error.png" alt="Pricing error in half-spreads, flat Black-Scholes versus SVI">
+<p>Flat Black-Scholes underprices downside puts by many bid–ask spreads and overprices upside calls: the market charges for crash risk that a lognormal model says is rare.
+Median absolute error: 45.5 half-spreads for flat Black-Scholes and 1.42 for SVI.
+The SVI numbers are in-sample (5 parameters per expiry against 167 quotes on average), so they measure how well the shape fits, not forecasting skill.</p>
+<h2>What the market implies about the distribution</h2>
+<img src="density.png" alt="Risk-neutral density implied by SVI versus lognormal">
+<p>The second derivative of call prices in strike is the risk-neutral density (Breeden and Litzenberger, 1978); for SVI it has a closed form.
+For the 2027-03-19 expiry (98 days, forward 712.07), the market-implied distribution has a far fatter left tail and a thinner right tail than the lognormal at the same ATM vol:</p>
+<table><tr><th>Event at expiry</th><th>Lognormal (flat ATM vol)</th><th>Implied by SVI smile</th><th>Ratio</th></tr><tr><th>S_T &lt; 0.80 F</th><td>1.3%</td><td>4.7%</td><td>3.7x</td></tr><tr><th>S_T &lt; 0.90 F</th><td>15.2%</td><td>13.3%</td><td>0.9x</td></tr><tr><th>S_T &gt; 1.10 F</th><td>15.3%</td><td>12.7%</td><td>0.8x</td></tr></table>
+<p>These are risk-neutral probabilities: they include the premium investors pay for crash insurance, so they overstate real-world odds. That premium is the point. It is what the skew prices.</p>
+<h2>Term structure and skew</h2>
+<img src="surface.png" alt="Total variance, term structure, ATM skew">
+<p>ATM skew |∂σ/∂k| falls with maturity roughly as T<sup>-0.40</sup>. Classical stochastic-volatility models such as Heston predict a skew that is flat at short maturities;
+the steep short-end power law observed in equity indexes (exponent near −0.5) is a key motivation for rough volatility models (Gatheral, Jaisson and Rosenbaum, 2018).</p>
+<table><tr><th>Expiry</th><th>Days</th><th>Quotes</th><th>Forward</th><th>Implied rate</th><th>ATM vol</th><th>25Δ RR (pts)</th><th>25Δ BF (pts)</th><th>Fit RMSE (pts)</th><th>Flat inside</th><th>SVI inside</th><th>No butterfly arb</th></tr><tr><th>2026-12-22</th><td>11</td><td>115</td><td>705.72</td><td>-52.0%</td><td>19.6%</td><td>-5.4</td><td>+0.56</td><td>1.11</td><td>6.1%</td><td>17.4%</td><td>yes</td></tr><tr><th>2026-12-23</th><td>12</td><td>30</td><td>705.73</td><td>-43.3%</td><td>20.4%</td><td>-6.0</td><td>+0.31</td><td>0.16</td><td>6.7%</td><td>83.3%</td><td>no</td></tr><tr><th>2027-01-15</th><td>35</td><td>129</td><td>707.42</td><td>-14.0%</td><td>18.9%</td><td>-6.2</td><td>+0.69</td><td>0.48</td><td>2.3%</td><td>46.5%</td><td>yes</td></tr><tr><th>2027-01-29</th><td>49</td><td>223</td><td>708.55</td><td>-8.2%</td><td>19.0%</td><td>-6.9</td><td>+0.71</td><td>0.50</td><td>3.1%</td><td>23.8%</td><td>yes</td></tr><tr><th>2027-02-26</th><td>77</td><td>196</td><td>710.87</td><td>-7.8%</td><td>18.8%</td><td>-7.2</td><td>+0.69</td><td>0.18</td><td>1.0%</td><td>39.8%</td><td>no</td></tr><tr><th>2027-03-19</th><td>98</td><td>153</td><td>712.07</td><td>-4.5%</td><td>18.9%</td><td>-6.7</td><td>+0.65</td><td>0.42</td><td>5.2%</td><td>41.2%</td><td>yes</td></tr><tr><th>2027-04-30</th><td>140</td><td>145</td><td>714.81</td><td>-0.3%</td><td>19.2%</td><td>-7.8</td><td>+0.53</td><td>0.13</td><td>3.4%</td><td>56.6%</td><td>no</td></tr><tr><th>2027-06-17</th><td>188</td><td>206</td><td>718.39</td><td>-0.4%</td><td>18.9%</td><td>-6.9</td><td>+0.56</td><td>0.59</td><td>2.4%</td><td>39.3%</td><td>yes</td></tr><tr><th>2027-06-30</th><td>201</td><td>177</td><td>718.68</td><td>0.2%</td><td>19.1%</td><td>-7.5</td><td>+0.46</td><td>0.67</td><td>4.0%</td><td>65.0%</td><td>no</td></tr><tr><th>2027-09-17</th><td>280</td><td>213</td><td>724.60</td><td>-0.4%</td><td>18.9%</td><td>-6.8</td><td>+0.45</td><td>0.57</td><td>3.8%</td><td>28.2%</td><td>yes</td></tr><tr><th>2027-09-30</th><td>293</td><td>177</td><td>725.17</td><td>0.6%</td><td>19.3%</td><td>-7.4</td><td>+0.23</td><td>0.48</td><td>4.5%</td><td>63.3%</td><td>yes</td></tr><tr><th>2027-12-17</th><td>371</td><td>243</td><td>730.86</td><td>0.0%</td><td>18.8%</td><td>-6.5</td><td>+0.40</td><td>0.58</td><td>1.6%</td><td>21.4%</td><td>yes</td></tr></table>
+<h2>Arbitrage checks</h2>
+<p>Butterfly arbitrage (g(k) &lt; 0 somewhere) in 4 fitted slices: 2026-12-23, 2027-02-26, 2027-04-30, 2027-06-30. Unconstrained SVI can do this; a production fit would add the constraint. 3 of 11 adjacent expiry pairs cross somewhere in k ∈ [−0.4, 0.2] where both are quoted (worst total-variance gap -2.97e-04). Independent slice fits do not enforce calendar consistency, and small gaps between neighbouring expiries can come from quote noise and fit error rather than arbitrage that survives costs. Lee's bound b(1 + |ρ|) ≤ 2 holds for every slice.</p>
+<p>Skipped expiries: 2026-12-21 (f(a) and f(b) must have different signs); 2026-12-24 (f(a) and f(b) must have different signs); 2026-12-31 (f(a) and f(b) must have different signs); 2027-01-08 (f(a) and f(b) must have different signs); 2027-01-22 (f(a) and f(b) must have different signs); 2027-02-19 (f(a) and f(b) must have different signs); 2027-03-31 (f(a) and f(b) must have different signs); 2027-04-16 (f(a) and f(b) must have different signs); 2027-05-28 (f(a) and f(b) must have different signs).</p>
+<h2>Limitations</h2>
+<p>SPY options are American and SPY pays dividends. Using out-of-the-money options and near-the-money put-call parity keeps the early-exercise premium small, but the European
+formulas are an approximation; SPX options (European, cash-settled) avoid this and the same code runs on them with <code>--symbol _SPX</code>. Quotes are delayed snapshot
+quotes, not trades; the snapshot is one moment, so this is a cross-section, not a time series. Each expiry is fit independently; a joint arbitrage-free surface
+(for example SSVI) is the natural next step, and would feed a local-volatility model for pricing the path-dependent options of Experiment 003 consistently with the smile.
+Educational research, not investment advice.</p></html>
