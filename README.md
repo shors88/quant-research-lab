@@ -1,6 +1,6 @@
 # QuantLab
 
-A quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. The third prices options in closed form and by Monte Carlo.
+A quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. The third prices options in closed form and by Monte Carlo. The fourth calibrates to a real SPY option chain and shows where flat-volatility Black-Scholes breaks down.
 
 ## Run the experiment
 
@@ -79,6 +79,25 @@ No market data is needed: every input is a parameter. `src/quantlab/options.py` 
 
 The report shows Monte Carlo converging to Black-Scholes at the expected 1/√n rate for each method, a coverage check (out of 1,000 independent runs, how many 95% intervals contain the true price), the Asian results, and how discrete monitoring biases barrier prices. Tests (`tests/test_options.py`) check textbook reference values, put-call parity, no-arbitrage bounds, every Greek against finite differences, implied-volatility round trips across strikes, maturities and volatilities from 5% to 200%, Monte Carlo agreement with closed forms within their standard errors, variance reduction, 1/√n scaling, interval coverage, and the barrier bias and correction.
 
+## Experiment 004: implied volatility surface from a real option chain
+
+```sh
+quantlab-surface fetch                      # download a SPY chain snapshot from Yahoo (needs internet; --source cboe also works)
+quantlab-surface report                     # calibrate the latest cached snapshot; writes reports/vol_surface/report.html
+quantlab-surface fetch --symbol ^SPX        # the same for SPX (European, cash-settled)
+quantlab-surface report --snapshot tests/fixtures/spy_chain_synthetic.json --output /tmp/demo   # offline demo
+```
+
+Experiment 003 assumes one volatility. This experiment asks how wrong that is on real quotes. `src/quantlab/chains.py` downloads and fingerprints snapshots (raw vendor files stay in the ignored `data/cache/options/`, like price snapshots); `src/quantlab/volsurface.py` contains the math:
+
+1. **Forward and discount from put-call parity.** Per expiry, regress call-minus-put mids on strike near the money (C − P = D(F − K)). No rate or dividend assumptions; implied rates come out of the quotes.
+2. **Implied vols** of bid, mid and ask for out-of-the-money options with the Experiment 003 solver, applied as Black-76 on the forward.
+3. **SVI per expiry** (Gatheral's raw parameterization), weighted least squares in vol space with each residual scaled by that quote's half bid–ask spread, parameterized so total variance cannot go negative, with several starts.
+4. **No-arbitrage diagnostics:** butterfly (Gatheral's g(k) ≥ 0), calendar (total variance nondecreasing in maturity) and Lee's wing bound.
+5. **Where Black-Scholes breaks:** every quote priced with flat vol (each expiry's own ATM vol, and one vol for everything) versus the SVI smile, measured in bid–ask half-spreads and by moneyness region; 25-delta risk reversals and butterflies; the ATM skew term structure and its power-law exponent; the risk-neutral density in closed form (Breeden–Litzenberger) and tail probabilities versus lognormal.
+
+Tests (`tests/test_surface.py`) run offline on a synthetic chain in CBOE format generated from an SSVI surface that is arbitrage-free by construction (bundled as `tests/fixtures/spy_chain_synthetic.json`). They check recovery of the forward, discount and smile from noisy rounded bid–ask quotes; SVI derivatives against finite differences; that the density integrates to one with mean equal to the forward; that tail probabilities equal digital prices from finite differences of smile prices; that the butterfly check flags Gatheral and Jacquier's known arbitrageable slice; calendar crossings; delta-strike inversion; and checksum tamper detection. SPY options are American; the report states how that is handled and its limits.
+
 ## Metrics and artifacts
 
 - Total return and CAGR (252 trading sessions/year).
@@ -99,6 +118,9 @@ src/quantlab/ml.py          Features, labels, purged walk-forward model, importa
 src/quantlab/ml_experiment.py  quantlab-ml CLI, three-way comparison, and report
 src/quantlab/options.py     Black-Scholes, Greeks, implied volatility, Monte Carlo, Asian and barrier options
 src/quantlab/options_experiment.py  quantlab-options CLI, convergence study, and report
+src/quantlab/chains.py      Option-chain snapshots: download, fingerprint, parse, synthetic test chain
+src/quantlab/volsurface.py  Put-call parity forwards, implied vols, SVI, arbitrage checks, densities
+src/quantlab/surface_experiment.py  quantlab-surface CLI, flat-vol breakdown study, and report
 tests/                     Offline deterministic tests
 reports/spy_sma200/         Initial historical experiment results
 ```
@@ -112,6 +134,7 @@ This initial experiment is descriptive historical research, **not an out-of-samp
 - **Milestone 1:** reproducible SPY baseline, caching, next-open accounting, configurable costs, metrics, report, and tests.
 - **ML signal (Experiment 002):** walk-forward gradient boosting and logistic models with purged training windows, permutation importance, and a lookahead diagnostic.
 - **Option pricing (Experiment 003):** Black-Scholes with Greeks and implied volatility, Monte Carlo with variance reduction, and exotic options without closed forms.
+- **Implied volatility surface (Experiment 004):** SVI calibration to a real SPY chain, no-arbitrage checks, and where flat-vol Black-Scholes fails.
 - **Milestone 2:** experiment tracking with versioned configurations, code revisions, and immutable artifacts.
 - **Milestone 3:** prespecified held-out periods, walk-forward evaluation, parameter/cost sensitivity, and multiple-testing controls.
 - **Milestone 4:** dashboard for comparing experiments and inspecting trades.
