@@ -36,7 +36,8 @@ WINGS = {"put wing (k < -5%)": (-np.inf, -0.05), "near the money": (-0.05, 0.05)
 
 
 # Per-quote calibration table written next to results.json; the dashboard draws market smiles from it.
-QUOTE_COLUMNS = ["expiry", "maturity", "kind", "strike", "k", "bid", "ask", "iv_bid", "iv_mid", "iv_ask", "iv_svi",
+# Derived implied vols only: raw vendor prices stay in the ignored data/cache/, like the snapshots.
+QUOTE_COLUMNS = ["expiry", "maturity", "kind", "strike", "k", "iv_bid", "iv_mid", "iv_ask", "iv_svi",
                  "svi_inside", "flat_inside"]
 
 
