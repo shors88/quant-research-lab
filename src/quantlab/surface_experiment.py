@@ -31,6 +31,11 @@ WINGS = {"put wing (k < -5%)": (-np.inf, -0.05), "near the money": (-0.05, 0.05)
          "call wing (k > 5%)": (0.05, np.inf)}
 
 
+# Per-quote calibration table written next to results.json; the dashboard draws market smiles from it.
+QUOTE_COLUMNS = ["expiry", "maturity", "kind", "strike", "k", "bid", "ask", "iv_bid", "iv_mid", "iv_ask", "iv_svi",
+                 "svi_inside", "flat_inside"]
+
+
 @dataclass(frozen=True)
 class SurfaceConfig:
     min_days: float = 7.0
@@ -183,6 +188,7 @@ def run(snapshot, output="reports/vol_surface", config=SurfaceConfig()):
                           "flat_inside": s["pricing"]["flat"]["inside_bid_ask"], "min_g": s["butterfly"]["min_g"]}
                          for s in result["slices"]])
     fits.to_csv(destination / "svi_fits.csv", index=False, float_format="%.6g")
+    result["table"][QUOTE_COLUMNS].to_csv(destination / "quotes.csv", index=False, float_format="%.6g")
     _charts(destination, result)
     (destination / "report.html").write_text(_report(result))
     return result
