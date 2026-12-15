@@ -200,6 +200,9 @@ def test_report_from_bundled_fixture(tmp_path):
     assert manifest["summary"]["expiries"] == 3
     assert manifest["snapshot"]["sha256"] == __import__("hashlib").sha256(FIXTURE.read_bytes()).hexdigest()
     assert "Synthetic test chain, not market data" in (out / "report.html").read_text()
+    quotes = __import__("pandas").read_csv(out / "quotes.csv")
+    assert len(quotes) == manifest["summary"]["quotes"]
+    assert (quotes["iv_bid"].fillna(0) <= quotes["iv_mid"] + 1e-12).all() and (quotes["iv_mid"] <= quotes["iv_ask"] + 1e-12).all()
 
 
 def test_report_requires_a_snapshot(tmp_path):
