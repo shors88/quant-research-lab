@@ -3,7 +3,10 @@ Black-Scholes breaks down.
 
 Subcommands:
   fetch   Download a delayed-quotes chain snapshot into the local cache (needs network)
-  report  Fit the surface for a cached snapshot and write charts, results.json and an HTML report
+  report     Fit the surface for a cached snapshot and write charts, results.json, an HTML report and
+             the interactive dashboard
+  dashboard  Rebuild the interactive dashboard (3D surface, smiles, densities, term structure) from an
+             existing report directory, with no refitting
 """
 import argparse
 from dataclasses import asdict, dataclass
@@ -20,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from .chains import fetch_cboe, fetch_yahoo, latest_snapshot, load_snapshot
+from .surface_dashboard import write_dashboard
 from .volsurface import (SVI, black_price, butterfly_check, calendar_check, fit_svi, implied_forward,
                          lognormal_prob_below, power_law_fit, slice_implied_vols, strike_for_delta,
                          vol_half_spread)
@@ -175,7 +179,7 @@ def _jsonable(result):
             "slices": slices, "skipped": result["skipped"]}
 
 
-def run(snapshot, output="reports/vol_surface", config=SurfaceConfig()):
+def run(snapshot, output="reports/vol_surface", config=SurfaceConfig(), plotlyjs="inline"):
     result = analyze(snapshot, config)
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
@@ -191,6 +195,8 @@ def run(snapshot, output="reports/vol_surface", config=SurfaceConfig()):
     result["table"][QUOTE_COLUMNS].to_csv(destination / "quotes.csv", index=False, float_format="%.6g")
     _charts(destination, result)
     (destination / "report.html").write_text(_report(result))
+    if plotlyjs != "none":
+        write_dashboard(destination, plotlyjs=plotlyjs)
     return result
 
 
@@ -419,18 +425,32 @@ def main(argv=None):
                         help="Continuously compounded rate for discounting, or 'none' to infer it from "
                              "put-call parity (European options only)")
     report.add_argument("--output", default="reports/vol_surface")
+    plotly_help = ("inline embeds plotly.js so the page works offline (~5 MB); cdn loads it from cdn.plot.ly "
+                   "(small file, needs internet)")
+    report.add_argument("--plotlyjs", choices=["inline", "cdn", "none"], default="inline",
+                        help=plotly_help + "; none skips the dashboard")
+    dash = sub.add_parser("dashboard", help="Build the interactive dashboard from an existing report directory")
+    dash.add_argument("--report", default="reports/vol_surface", help="Directory with results.json (and quotes.csv)")
+    dash.add_argument("--output", help="Output HTML file (default: <report>/dashboard.html)")
+    dash.add_argument("--plotlyjs", choices=["inline", "cdn"], default="inline", help=plotly_help)
     args = parser.parse_args(argv)
     try:
         if args.command == "fetch":
             fetcher = fetch_cboe if args.source == "cboe" else fetch_yahoo
             print(f"Saved {fetcher(args.symbol, args.cache_dir)}")
             return
+        if args.command == "dashboard":
+            print(f"Dashboard: {write_dashboard(args.report, args.output, args.plotlyjs).resolve()}")
+            return
         path = args.snapshot or latest_snapshot(args.cache_dir, args.symbol.lstrip("_^"))
         result = run(load_snapshot(path), args.output, SurfaceConfig(min_days=args.min_days, max_days=args.max_days, min_quotes=args.min_quotes,
-                                                                       rate=None if args.rate.lower() == "none" else float(args.rate)))
+                                                                       rate=None if args.rate.lower() == "none" else float(args.rate)),
+                     args.plotlyjs)
         print(json.dumps(result["summary"]["inside_bid_ask"] | {"expiries": result["summary"]["expiries"],
                                                                 "quotes": result["summary"]["quotes"]}, indent=2))
         print(f"Report: {Path(args.output).resolve() / 'report.html'}")
+        if args.plotlyjs != "none":
+            print(f"Dashboard: {Path(args.output).resolve() / 'dashboard.html'}")
     except (ValueError, RuntimeError, FileNotFoundError, OSError) as error:
         parser.exit(1, f"Failed: {error}\n")
 
