@@ -175,7 +175,7 @@ def _plotly_tag(mode):
 
 
 def render(payload, plotlyjs="inline"):
-    data = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+    data = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     title = f"{payload['snapshot']['underlying']} implied volatility surface"
     return (TEMPLATE.replace("__TITLE__", html.escape(title))
             .replace("__PLOTLY__", _plotly_tag(plotlyjs))
