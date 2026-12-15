@@ -86,6 +86,7 @@ quantlab-surface fetch                      # download a SPY chain snapshot from
 quantlab-surface report                     # calibrate the latest cached snapshot; writes reports/vol_surface/report.html
 quantlab-surface fetch --symbol ^SPX        # the same for SPX (European, cash-settled)
 quantlab-surface report --snapshot tests/fixtures/spy_chain_synthetic.json --output /tmp/demo   # offline demo
+quantlab-surface dashboard                  # rebuild the interactive dashboard from reports/vol_surface, no refitting
 ```
 
 Experiment 003 assumes one volatility. This experiment asks how wrong that is on real quotes. `src/quantlab/chains.py` downloads and fingerprints snapshots (raw vendor files stay in the ignored `data/cache/options/`, like price snapshots); `src/quantlab/volsurface.py` contains the math:
@@ -97,6 +98,18 @@ Experiment 003 assumes one volatility. This experiment asks how wrong that is on
 5. **Where Black-Scholes breaks:** every quote priced with flat vol (each expiry's own ATM vol, and one vol for everything) versus the SVI smile, measured in bid–ask half-spreads and by moneyness region; 25-delta risk reversals and butterflies; the ATM skew term structure and its power-law exponent; the risk-neutral density in closed form (Breeden–Litzenberger) and tail probabilities versus lognormal.
 
 Tests (`tests/test_surface.py`) run offline on a synthetic chain in CBOE format generated from an SSVI surface that is arbitrage-free by construction (bundled as `tests/fixtures/spy_chain_synthetic.json`). They check recovery of the forward, discount and smile from noisy rounded bid–ask quotes; SVI derivatives against finite differences; that the density integrates to one with mean equal to the forward; that tail probabilities equal digital prices from finite differences of smile prices; that the butterfly check flags Gatheral and Jacquier's known arbitrageable slice; calendar crossings; delta-strike inversion; and checksum tamper detection. SPY options are American; the report states how that is handled and its limits.
+
+### Interactive dashboard
+
+`report` also writes `dashboard.html`, a single self-contained page (plotly.js embedded, works offline; `--plotlyjs cdn` makes a ~0.5 MB file that loads plotly from its CDN instead). `quantlab-surface dashboard --report <dir>` rebuilds it from `results.json` and `quotes.csv` without refitting. It shows:
+
+- **3D implied vol surface** by strike/forward and days to expiry, drawn over the calibration window (−4 to +3 ATM standard deviations, capped at the highest quoted strike) so it never shows unsupported extrapolation; toggles add the market quotes and SVI's full extrapolation.
+- **Smile explorer**: pick an expiry (chips, ← → keys, the term-structure chart or the table) to see market mid vols with bid–ask bars, the SVI fit and the flat Black-Scholes line, plus that expiry's forward, ATM vol, 25Δ risk reversal and butterfly, fit quality, SVI parameters and tail probabilities.
+- **Risk-neutral density** from the smile (Breeden–Litzenberger) against the lognormal at the same ATM vol, with a log-scale toggle for the left tail.
+- **Term structure** of ATM and 25-delta put/call vols, the **ATM skew power law**, and **inside-bid–ask rates by region** for SVI versus flat Black-Scholes.
+- Light and dark themes, hover readouts on every chart, and a calibration table that doubles as the data view.
+
+All numbers are computed in Python (`src/quantlab/surface_dashboard.py`); the page only draws them. `quotes.csv` keeps derived implied vols, not vendor prices. Tests (`tests/test_dashboard.py`) check the payload against the SVI parameters and `results.json`, that every density integrates to one with the forward as its mean, the calibration window, total-variance interpolation of the 30-day ATM vol, and that the embedded JSON cannot break out of its script tag.
 
 ## Metrics and artifacts
 
@@ -121,6 +134,7 @@ src/quantlab/options_experiment.py  quantlab-options CLI, convergence study, and
 src/quantlab/chains.py      Option-chain snapshots: download, fingerprint, parse, synthetic test chain
 src/quantlab/volsurface.py  Put-call parity forwards, implied vols, SVI, arbitrage checks, densities
 src/quantlab/surface_experiment.py  quantlab-surface CLI, flat-vol breakdown study, and report
+src/quantlab/surface_dashboard.py   Interactive vol surface dashboard (plotly.js, self-contained HTML)
 tests/                     Offline deterministic tests
 reports/spy_sma200/         Initial historical experiment results
 ```
@@ -134,7 +148,7 @@ This initial experiment is descriptive historical research, **not an out-of-samp
 - **Milestone 1:** reproducible SPY baseline, caching, next-open accounting, configurable costs, metrics, report, and tests.
 - **ML signal (Experiment 002):** walk-forward gradient boosting and logistic models with purged training windows, permutation importance, and a lookahead diagnostic.
 - **Option pricing (Experiment 003):** Black-Scholes with Greeks and implied volatility, Monte Carlo with variance reduction, and exotic options without closed forms.
-- **Implied volatility surface (Experiment 004):** SVI calibration to a real SPY chain, no-arbitrage checks, and where flat-vol Black-Scholes fails.
+- **Implied volatility surface (Experiment 004):** SVI calibration to a real SPY chain, no-arbitrage checks, where flat-vol Black-Scholes fails, and an [interactive dashboard](reports/vol_surface/dashboard.html).
 - **Milestone 2:** experiment tracking with versioned configurations, code revisions, and immutable artifacts.
 - **Milestone 3:** prespecified held-out periods, walk-forward evaluation, parameter/cost sensitivity, and multiple-testing controls.
 - **Milestone 4:** dashboard for comparing experiments and inspecting trades.
