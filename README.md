@@ -15,7 +15,7 @@ How wrong is Black-Scholes on a real option chain, and what does the market's im
 | Risk-neutral probability SPY ends more than 20% below its forward in 98 days | 5.2% | 1.4% |
 
 - The put wing is where flat volatility fails worst: it never lands inside the spread on deep out-of-the-money puts, which trade about 10 vol points above at-the-money.
-- At-the-money skew decays with maturity roughly as T^-0.36, similar to the exponents near -0.4 reported in the rough-volatility literature.
+- At-the-money skew decays with maturity roughly as T^-0.36, a little flatter than the roughly −0.4 to −0.5 reported for equity indexes in the rough-volatility literature.
 - No butterfly or Lee wing-bound violations; 3 of 19 adjacent expiry pairs show small calendar crossings, reported rather than hidden.
 
 SPY options are American; the [method section](#experiment-004-implied-volatility-surface-from-a-real-option-chain) explains how the forward is estimated so early exercise does not bias it. Results describe one snapshot, not a trading edge.
