@@ -1,8 +1,26 @@
-# QuantLab
+# QuantLab: option pricing and a real SPY volatility surface
 
-A quantitative research project built around reproducible experiments, transparent assumptions, and tested portfolio accounting. The first milestone compares a SPY 200-session moving-average strategy with buy and hold. The second tests whether a walk-forward machine-learning signal beats that rule. The third prices options in closed form and by Monte Carlo. The fourth calibrates to a real SPY option chain and shows where flat-volatility Black-Scholes breaks down.
+How wrong is Black-Scholes on a real option chain, and what does the market's implied distribution look like instead? This repository calibrates an arbitrage-checked SVI volatility surface to a live SPY chain, built on a tested option-pricing library (Black-Scholes, Greeks, implied volatility, Monte Carlo with variance reduction, Asian and barrier options). Two earlier warm-up experiments, a moving-average backtest and a walk-forward ML signal, are kept for completeness.
 
-## Run the experiment
+**[Interactive dashboard](https://shors88.github.io/quant-research-lab/reports/vol_surface/dashboard.html)** · [full report](reports/vol_surface/report.html) · [method](#experiment-004-implied-volatility-surface-from-a-real-option-chain)
+
+![SPY implied volatility surface](reports/vol_surface/surface.png)
+
+## Headline results (SPY chain, close of December 11, 2026)
+
+| | SVI surface | Flat-vol Black-Scholes |
+|---|---|---|
+| Quotes priced inside the bid-ask spread (2,615 quotes, 20 expiries) | 37% | 2% |
+| Median pricing error, in bid-ask half-spreads | 1.5 | 54 |
+| Risk-neutral probability SPY ends more than 20% below its forward in 98 days | 5.2% | 1.4% |
+
+- The put wing is where flat volatility fails worst: it never lands inside the spread on deep out-of-the-money puts, which trade about 10 vol points above at-the-money.
+- At-the-money skew decays with maturity roughly as T^-0.36, similar to the exponents near -0.4 reported in the rough-volatility literature.
+- No butterfly or Lee wing-bound violations; 3 of 19 adjacent expiry pairs show small calendar crossings, reported rather than hidden.
+
+SPY options are American; the [method section](#experiment-004-implied-volatility-surface-from-a-real-option-chain) explains how the forward is estimated so early exercise does not bias it. Results describe one snapshot, not a trading edge.
+
+## Setup and Experiment 001: SPY moving-average baseline
 
 Use Python 3.13 (tested on 3.13.7). From the repository root:
 
@@ -143,17 +161,10 @@ Tests use deliberately small, hand-checkable price paths. They cover signal warm
 
 ## Roadmap
 
-This initial experiment is descriptive historical research, **not an out-of-sample performance claim**. It does not establish an investable edge.
+- **Done:** SPY baseline backtest (001), walk-forward ML signal (002), option pricing library (003), real-chain volatility surface and dashboard (004).
+- **Next:** surfaces across many dates instead of one snapshot, then a study of how options price scheduled events such as earnings.
 
-- **Milestone 1:** reproducible SPY baseline, caching, next-open accounting, configurable costs, metrics, report, and tests.
-- **ML signal (Experiment 002):** walk-forward gradient boosting and logistic models with purged training windows, permutation importance, and a lookahead diagnostic.
-- **Option pricing (Experiment 003):** Black-Scholes with Greeks and implied volatility, Monte Carlo with variance reduction, and exotic options without closed forms.
-- **Implied volatility surface (Experiment 004):** SVI calibration to a real SPY chain, no-arbitrage checks, where flat-vol Black-Scholes fails, and an [interactive dashboard](reports/vol_surface/dashboard.html).
-- **Milestone 2:** experiment tracking with versioned configurations, code revisions, and immutable artifacts.
-- **Milestone 3:** prespecified held-out periods, walk-forward evaluation, parameter/cost sensitivity, and multiple-testing controls.
-- **Milestone 4:** dashboard for comparing experiments and inspecting trades.
-
-Educational research, not investment advice.
+None of the experiments is an out-of-sample performance claim or establishes an investable edge. Educational research, not investment advice.
 
 ## License
 
